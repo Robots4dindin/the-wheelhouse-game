@@ -144,7 +144,18 @@ EV.push(
  [12,'"I will have what Tiny is having."',{t:-12,h:-6},'He writes that down. He underlines it.'],
  [14,'Flush it anyway',{t:-12,r:-5},'"ACT THREE!" screams the Showman, from on top of the sink.'],
  [16,'Offer him a bite. From your hand.',{t:-5,s:4},'He considers it for longer than anyone is comfortable with. "Vetoed."']
+,
+ [3,'Drop to one knee. "Will you SPONSOR me?"',{h:-5,r:3},'"Get up. We are not getting married. Do the dishes."','froth'],
+ [7,'Climb on a bench and give a toast to his courage',{t:-6,h:-4},'You toast him with decaf. He was whispering for a REASON.','froth'],
+ [11,'Perform a poem about forgiveness',{h:-6,r:3},'It rhymes "resentment" with "resentment."','froth']
 ].forEach(([i,...o])=>EV[i].o.push(o));
+// frothy emotional appeals: big showy speeches that seldom suffice
+[['Stand up. "I am REBORN!"','You weep. You point at the ceiling. The coffee pot gurgles.'],
+ ['"Brother, your truck is ALL of us!"','He asks if you want to buy it.'],
+ ['Hug him for four minutes. Hum.','He was trying to get to the bathroom.'],
+ ['"I am grateful for EVERY LEAF on EVERY TREE!"','Somebody asks you to name one tree.'],
+ ['Rip your shirt open. "I SURRENDER!"','That was one of your five shirts.']
+].forEach(([l,t],i)=>SHARES[i].o.splice(i%3,0,[l,{h:-5,r:3},t,'froth']));
 EV.forEach((e,i)=>i%2&&e.o.reverse());
 // after lights out: [text, good button, good effects, good result, bad button, chance of getting caught, bad effects, got away with it, got caught]
 const NIGHT={2:['Your stomach growls. The sweets table is forty feet away. In the dark. Alone.','Stay in your bunk',{s:5,h:3},'You fall asleep dreaming about a bear claw.','Donut heist',.5,{b:5,h:-8},'You eat four in the dark. One was a sponge.','The lights come on. The Sweets Man has been sitting there the whole time. "I COUNT them."'],
@@ -160,6 +171,7 @@ const BEG=[['Tell the truth',.8,'"I messed up. I got nowhere to go and I miss th
  ['Quote the book at him',.3,'You get the page number wrong.','Big Book Barbara yells the right one from the parking lot. He lets you in to make her stop.','"That is the table of contents."'],
  ['Blame Tiny',.1,'"It was Tiny."','Tiny confesses. It WAS Tiny. Nobody is more surprised than you.','"Tiny has been standing next to me this whole time."'],
  ['Sing outside his window',.4,'You know one song. It is about whiskey.','The Showman comes out for the encore. You are in, on tour.','He closes the window. Then the curtains. Then he turns off the porch light.'],
+ ['Give a stirring speech about destiny',.1,'"I have SEEN the MOUNTAINTOP!" You are standing on a cooler.','He was going to let you in anyway. The speech made it close.','"Frothy emotional appeal," he says through the door. "Seldom suffices."'],
  ['Pretend you are a new man',.35,'You put your shirt on backwards. "Hello. I am... Steve."','"Welcome, Steve." He knows. He is just tired.','"We are full, Steve."']];
 const STEPS=[null,
  ['Step One. Your sponsor asks if you can manage your own life.','"I slept behind a Whataburger."','"I will put that down as a no."'],
@@ -290,7 +302,7 @@ function title(t){
  g.textAlign='center';g.font='700 34px "Pixelify Sans",monospace';g.fillStyle='#1c2f3d';g.fillText('The',121,34);g.fillText('Wheelhouse',121,64);g.fillStyle='#fff1c9';g.fillText('The',120,32);g.fillText('Wheelhouse',120,62);text('The last house on the block',120,82,12);
 }
 /* ---------- loop ---------- */
-let mode='title',mini=null,goal=null,last=0,T=0;
+let foam=0,mode='title',mini=null,goal=null,last=0,T=0;
 const keys={};
 function stepMan(m,dt){if(!m.way.length)return;m.f+=dt;let mv=(m.k=='you'?92:64)*dt;while(mv>0&&m.way.length){const [x,y]=m.way[0],dx=x-m.x,dy=y-m.y,d=Math.hypot(dx,dy);if(d<=mv){m.x=x;m.y=y;m.way.shift();mv-=d}else{m.x+=dx/d*mv;m.y+=dy/d*mv;mv=0}}
  if(!m.way.length){const f=m.then;m.then=null;f?.()}}
@@ -310,6 +322,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;
   const fog=S.day<5?(5-S.day)/5:0;
   if(fog){const b=buf.getContext('2d');b.drawImage(cv,0,0);for(let i=0;i<H;i+=4){const o=Math.sin((calm?0:T*1.6)+i/18)*4*fog;g.drawImage(buf,0,i*SC,W*SC,4*SC,o,i,W,4)}g.globalAlpha=.32*fog;g.drawImage(buf,5*fog,2,W,H);g.globalAlpha=1}
  }
+ if(foam&&!mini){foam=Math.min(1,foam+dt*.8);const top=H-foam*150;R('#fffdf2',0,top+10,W,H);for(let i=0;i<16;i++){const x=i*16,b=calm?0:Math.sin(T*3+i)*3,z=14+i*7%9;R('#fffdf2',x-2,top+b+4,z+4,z);R('#fffdf2',x+1,top+b,z-2,z);R('#cfe3e6',x+3,top+b+4,4,3)}for(let i=0;i<22;i++)R('#dfeaea',(i*53)%232,top+24+(i*37)%130,5+i%4*2,4+i%3*2);if(foam>.6){R('#b04a35',10,H-108,220,52);text('Frothy emotional',120,H-86,20);text('appeal',120,H-65,20);text('Seldom suffices',120,H-30,16,'#1b2426')}}
  requestAnimationFrame(frame)}
 
 /* ---------- panel ---------- */
@@ -318,7 +331,8 @@ function buttons(list,cls=''){const o=$('opts');o.className=cls;o.replaceChildre
 const ask=(k,text,opts,hint)=>new Promise(res=>{const id=run;show(k,text,hint);buttons(opts.map((o,i)=>[o[0],()=>{if(id!=run)return;beep(520);$('opts').replaceChildren();res(i)},opts.length==1?'go':'',o[1]&&has('tape')?fx(o[1]):'']))});
 const say=(k,t,b='Next',h)=>ask(k,t,[[b]],h);
 const act=(k,text,label,at,extra)=>new Promise(done=>{const id=run;show(k,text,'Tap the house to walk. Tap a man to talk to him.');const go=()=>send(man.you,...at,()=>{});roomy(1);goal={at,done:()=>{if(id==run){roomy(0);beep(660);$('opts').replaceChildren();man.you.way=[];done()}}};buttons([[label,go,'go'],...(extra?[[extra[0],()=>{extra[1]();buttons([[label,go,'go']])}]]:[])])});
-async function choose(k,q,o){const i=await ask(k,q,o),[,e,r,bag]=o[i];gain(e);await say(k,r,'Next',fx(e));return bag}
+const FROTH=['"That there was a frothy emotional appeal. Seldom suffices. It is in the Doctor\'s Opinion. You would know that if you had not been on your PHONE."','"Frothy." He hands you a napkin.','"Seldom suffices." The whole room says it with him now.','"More froth than a root beer float." He does not look up from his book.','He just points at the foam.'];
+async function choose(k,q,o){const i=await ask(k,q,o),[,e,r,bag]=o[i];gain(e);await say(k,r,'Next',fx(e));if(bag=='froth'){S.froth=(S.froth||0)+1;foam=.01;beep(240,.4,'sine');await say('old',FROTH[Math.min(S.froth-1,FROTH.length-1)],'Wipe off the foam',`Frothy emotional appeals: ${S.froth}`);foam=0;return}return bag}
 
 /* ---------- mini-games ---------- */
 const slow=()=>has('easy')?.72:1;
@@ -391,7 +405,7 @@ function rest(){goal=null;mini=null;for(const k in CAST)Object.assign(man[k],{x:
 async function couch(){const y=man.you;rest();y.x=36;y.y=205;y.sit=1;hud();
  if(S.tries)await say('old',pick(['"Welcome back. Seat is still warm."','"Glad you made it. We kept your cup."']),'Sit down',has('back')?'Keep Coming Back: you kept what you learned.':'');
  S.book=1;let first=true;
- for(;;){const id=run;if(first&&!S.tries)await say('house','"You want in? Get on the couch. Nobody gets a bed over the phone."','Get on the couch');
+ for(;;){const id=run;if(first&&!S.tries)await say('thirty','"That is the couch. You live there now. Sit. Do not touch anything. Do not touch the COUCH."','Sit on the couch');
   if(await couchGame())break;if(id!=run)return;first=false;S.tries++;
   await say('house','"Three times. On your PHONE. BLACK BAG HIM!"','I only have one sock');await say('old','You make it as far as the mailbox. "Couch is still open," he yells.','Get back on the couch')}
  const n=S.texts||0;
@@ -464,7 +478,7 @@ async function finish(){S.done++;S.day=30;record();save();rest();
  await say('house','"Thirty days." "I had you down for four. Tiny won the pool."');
  await say('thirty','"I have to take you off my clipboard. I used PEN." He is breathing into a paper bag.');
  await say('old','"Pack your five, five and five. You are moving to the 90-day dorm. You can get a job now. You also get the bathroom."');
- const st=S.st;show('old','There is a new man on the couch. He is texting. The 30-Day Man is turning around.',`Sober score: ${score()}. Trips back to the couch: ${S.tries}. Times black bagged: ${S.bags||0}.`);
+ const st=S.st;show('old','There is a new man on the couch. He is texting. The 30-Day Man is turning around.',`Sober score: ${score()}. Trips back to the couch: ${S.tries}. Black bagged: ${S.bags||0}. Frothy appeals: ${S.froth||0}.`);
  const id=run;buttons([['Be the new man again',()=>{if(id!=run)return;const k={say:S.say,done:S.done,name:S.name};S={...FRESH(),...k};S.st.r=20;begin()},'go'],['See the clipboard',()=>open_('board')],['The 90-day dorm: next chapter',()=>open_('soon')]]);
  const a=document.createElement('a');a.className='btn';a.href=$('bGive').href;a.target='_blank';a.rel='noopener';a.textContent='Help keep a real bed open: donate';$('opts').prepend(a)}
 async function begin(){const id=++run;live=true;mode='house';rest();hud();save();
@@ -478,9 +492,9 @@ async function begin(){const id=++run;live=true;mode='house';rest();hud();save()
   if(!r&&S.st.t<=0&&!S.veto){S.veto=1;S.st.t=22;hud();await say('house','"You are out. Pack it."');man.director.hide=0;await say('director','He looks up from his coffee. "Vetoed." He goes back to his coffee.','Unpack','The Director can veto anything. He will not do it twice.');man.director.hide=1;save()}
   if(r=='left'||r=='book'||r=='bag'||S.st.t<=0||S.st.r>=100){const back=await out(r=='left'?'left':r=='book'||r=='bag'||S.st.t<=0?'kicked':'mad');if(id!=run)return;if(!back)continue}
   if(++S.slot>5){S.slot=0;S.day++}save()}}
-function home(){run++;roomy(0);live=false;mode='title';mini=null;goal=null;hud();const sv=load();let c=0;const J=['"We\'re full."','"We\'re full."','"Yeah... we\'re full."','"Sir, this is the fourth time. We\'re full."','"I recognize your breathing. We\'re full."'];
+function home(){run++;foam=0;roomy(0);live=false;mode='title';mini=null;goal=null;hud();const sv=load();let c=0;const J=['"We\'re full."','"We\'re full."','"Yeah... we\'re full."','"Sir, this is the fourth time. We\'re full."','"I recognize your breathing. We\'re full."'];
  const menu=()=>buttons([...(sv?.v==1&&sv.day?[[`Continue from day ${Math.min(sv.day,30)}`,()=>{S=sv;begin()},'go']]:[]),['Walk in and get on the couch',()=>{S=FRESH();begin()},sv?.day?'':'go'],...(rows().length?[['See who sobered up the most',()=>open_('board')]]:[]),['Call ahead first',()=>{beep(900,.2);show('phone',J[Math.min(c++,4)],'He will say this no matter what. Just show up.');menu()}]]);
- show('old','Thirty days. One couch. One green chair. No phone. You will not last till lunch.','Unofficial prototype. Characters are made up, except Hub, who started the place.');menu()}
+ show('thirty','"You want in? Get on the couch. Or call ahead first, see how that goes. I got a clipboard and no time. PICK ONE."','Unofficial prototype. Characters are made up, except Hub, who started the place.');menu()}
 
 /* ---------- menus ---------- */
 const PAGES={
