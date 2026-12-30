@@ -40,6 +40,7 @@ header{padding:6px 12px;display:grid;gap:4px}
 #opts{display:grid;gap:6px;margin-top:6px}
 #opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 #opts button,a.btn,dialog button{min-height:44px;padding:8px 12px;border:0;border-bottom:4px solid #08191d;background:var(--mid);color:#fff;font-size:17px;text-align:left;cursor:pointer;text-decoration:none;display:block}
+#opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 #opts.three button{text-align:center;padding:8px 4px}
 #opts button:active{transform:translateY(2px)}
 #opts button.go,a.btn{background:var(--green);color:#08210f;border-color:#1b7436}
@@ -315,6 +316,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;
   if((ax||ay)&&goal){y.way=[];y.then=null;y.sit=0;y.f+=dt;const ok=(a,b)=>open[(b/8|0)*GW+(a/8|0)],nx=y.x+ax*80*dt,ny=y.y+ay*80*dt;if(!ok(y.x,y.y)){const c=near(y.x,y.y);y.x=c%GW*8+4;y.y=(c/GW|0)*8+4}else{if(ok(nx,y.y))y.x=nx;if(ok(y.x,ny))y.y=ny}}
   for(const k in man)stepMan(man[k],dt);
   g.drawImage(bg,0,0,W,H);
+  if(S.rice>0){R('#f7f4e8',190,194,44,10);for(const [x,c] of [[194,'#f3efe0'],[214,'#7a3f2c']]){R('#4a5258',x,192,16,10);R(c,x+2,190,12,4);R('#2f3539',x-2,195,2,3);R('#2f3539',x+16,195,2,3)}}
   Object.values(man).filter(m=>!m.hide).sort((a,b)=>a.y-b.y).forEach(m=>guy(m));
   if(goal){const b=calm?0:Math.sin(T*6)*2,[x,yy]=goal.at;g.fillStyle='#1b2426';g.beginPath();g.moveTo(x-7,yy-38+b);g.lineTo(x+7,yy-38+b);g.lineTo(x,yy-27+b);g.fill();g.fillStyle='#43c267';g.beginPath();g.moveTo(x-5,yy-37+b);g.lineTo(x+5,yy-37+b);g.lineTo(x,yy-29+b);g.fill();
    if(Math.hypot(y.x-x,y.y-yy)<13&&!y.way.length){const d=goal.done;goal=null;d()}}
@@ -331,7 +333,7 @@ function buttons(list,cls=''){const o=$('opts');o.className=cls;o.replaceChildre
 const ask=(k,text,opts,hint)=>new Promise(res=>{const id=run;show(k,text,hint);buttons(opts.map((o,i)=>[o[0],()=>{if(id!=run)return;beep(520);$('opts').replaceChildren();res(i)},opts.length==1?'go':'',o[1]&&has('tape')?fx(o[1]):'']))});
 const say=(k,t,b='Next',h)=>ask(k,t,[[b]],h);
 const act=(k,text,label,at,extra)=>new Promise(done=>{const id=run;show(k,text,'Tap the house to walk. Tap a man to talk to him.');const go=()=>send(man.you,...at,()=>{});roomy(1);goal={at,done:()=>{if(id==run){roomy(0);beep(660);$('opts').replaceChildren();man.you.way=[];done()}}};buttons([[label,go,'go'],...(extra?[[extra[0],()=>{extra[1]();buttons([[label,go,'go']])}]]:[])])});
-const FROTH=['"That there was a frothy emotional appeal. Seldom suffices. It is in the Doctor\'s Opinion. You would know that if you had not been on your PHONE."','"Frothy." He hands you a napkin.','"Seldom suffices." The whole room says it with him now.','"More froth than a root beer float." He does not look up from his book.','He just points at the foam.'];
+const FROTH=['"That there was a frothy emotional appeal. Seldom suffices. It is in the Doctor\'s Opinion. You would know that if you had READ it."','"Frothy." He hands you a napkin.','"Seldom suffices." The whole room says it with him now.','"More froth than a root beer float." He does not look up from his book.','He just points at the foam.'];
 async function choose(k,q,o){const i=await ask(k,q,o),[,e,r,bag]=o[i];gain(e);await say(k,r,'Next',fx(e));if(bag=='froth'){S.froth=(S.froth||0)+1;foam=.01;beep(240,.4,'sine');await say('old',FROTH[Math.min(S.froth-1,FROTH.length-1)],'Wipe off the foam',`Frothy emotional appeals: ${S.froth}`);foam=0;return}return bag}
 
 /* ---------- mini-games ---------- */
@@ -373,26 +375,27 @@ const wood=hours=>play(end=>{let lid=.1,t=0,nod=0,msg='';const D=15;
  return{tap,tick(dt){t+=dt;lid+=dt*(.36+t*.02)*slow();if(lid>=1){nod++;lid=.35;msg='"WAKE UP!"';beep(120,.3)}if(t>D)end(1-nod*.34)},draw(){plain('#8a5630');for(let y=0;y<H;y+=22)R('#754626',0,y,W,2);R('#23406b',14,56,212,168);R('#f6f0d8',20,50,98,166);R('#fffbe9',122,50,98,166);R('#0002',112,50,16,166);const pg=t*9|0;for(let k=0;k<16;k++){R('#8f8a76',28,64+k*9,(k*37+pg*13)%30+48,2);R('#8f8a76',130,64+k*9,(k*29+pg*17)%30+48,2)}R('#d9a066',(t*60)%90+128,66+(t*60/90|0)%15*9,8,10);
   text(`Hour ${Math.min(hours,1+(t/D*hours|0))}`,120,34,22);const h=lid*138;R('#1a1012',0,0,W,h);R('#1a1012',0,H-h,W,h);if(lid>.55)text('z z z',120,H/2,18,'#fff');text(msg,120,252,14)}}});
 
-const couchGame=()=>play(end=>{let t=0,phone=false,look=0,next=2.2,caught=0,read=0,rt=0,tx=0,msg='',flash=0;const D=24;
- const btn=()=>buttons([[phone?'HIDE IT! Book up':'Sneak a look at your phone',tap,phone?'':'go']]);
- const tap=()=>{phone=!phone;rt=0;beep(phone?760:300);if(phone&&look>.35)bust();btn()};
- const bust=()=>{caught++;phone=false;flash=1;msg=pick(['"BOOK. OPEN."','"I SAW that."','"Doctor\'s Opinion! NOW!"']);beep(110,.35);show('thirty',msg,`Caught ${caught} of 3. Texts read: ${read}`);btn();if(caught>2)end(0)};
- show('thirty','"You are on the couch. Book open to the Doctor\'s Opinion. At ALL times."','You still have your phone. Sneak looks when he turns away.');btn();
- return{tap(){tap()},tick(dt){t+=dt;flash=Math.max(0,flash-dt*2);if(look){look+=dt;if(look>.45&&phone)bust();if(look>1.7){look=0;next=t+1.1+Math.random()*2.4}}else if(t>next){look=.01;beep(210,.05)}
-  if(phone){rt+=dt;if(rt>.75){rt=0;read++;show('you',TEXTS[tx++%TEXTS.length],`Texts read: ${read}. Caught ${caught} of 3.`);beep(1000,.05)}}if(t>D){S.texts=read;end(1)}},
+const couchGame=shell=>play(end=>{let t=0,phone=false,look=0,next=2.2,caught=0,seen=0,read=0,rt=0,tx=0;const D=shell==null?17:22;
+ const btn=()=>buttons([[phone?'Put the phone away':'Sneak a look at your phone',tap,phone?'':'go'],...(shell&&!phone?[['Sneak down to the Shell station',()=>end(.5)]]:[])],shell&&!phone?'two':'');
+ const tap=()=>{phone=!phone;rt=0;beep(phone?760:300);btn()};
+ // Unwritten rule: he never says why. He only writes it down.
+ const notice=()=>{caught++;seen=1;beep(150,.12,'sine');show('thirty',pick(['He looks at you. He writes something on the clipboard.','He looks at your phone. He says nothing. He writes for a while.','"Hm." He turns to a new page.','He nods slowly, like a doctor. He underlines something.']),`Texts read: ${read}.`)};
+ show('thirty','"You are on the couch. Book open to the Doctor\'s Opinion. At ALL times."','You still have your phone. Nobody said you could not use it.');btn();
+ return{tap(){tap()},tick(dt){t+=dt;if(look){look+=dt;if(look>.45&&phone&&!seen)notice();if(look>1.7){look=0;next=t+1.1+Math.random()*2.4}}else if(t>next){look=.01;seen=0;beep(210,.05)}
+  if(phone){rt+=dt;if(rt>.75){rt=0;read++;show('you',TEXTS[tx++%TEXTS.length],`Texts read: ${read}.`);beep(1000,.05)}}if(t>D){S.texts=read;end(caught>1?0:1)}},
   draw(){plain('#c7a27c');for(let y=0;y<150;y+=14)R('#b89169',0,y,W,1);R('#f0e6cb',0,0,W,8);R('#b04a35',0,146,W,4);R('#a07850',0,150,W,122);
    R('#1b2426',12,14,216,8);R('#43c267',12,14,216*Math.max(0,1-t/D),8);R('#6d4730',168,40,46,106);R('#8f6242',171,43,40,103);R('#e9b33f',175,96,4,6);
    const wx=look?96:96+Math.sin(t*1.7)*34;g.save();g.translate(wx,148);g.scale(3.6,3.6);if(look)guy({...CAST.thirty,x:0,y:0,way:[],f:0});else{guy({...CAST.thirty,x:0,y:0,way:[1],f:t});R(CAST.thirty.hair,-4,-22,8,6)}g.restore();
-   if(look){text('!',wx,54,26,look>.45?'#c4281a':'#8b2f1e')}
+   if(look){text(seen?'...':'!',wx,54,26,'#8b2f1e')}
    R('#7b4a5c',0,206,W,66);R('#94596e',8,196,108,26);R('#94596e',124,196,108,26);R('#5f3746',0,250,W,22);
    const by=phone?232:158;R('#23406b',62,by,116,74);R('#f6f0d8',67,by-5,52,72);R('#fffbe9',121,by-5,52,72);text("The Doctor's",93,by+9,8,'#1b2426');text('Opinion',93,by+18,8,'#1b2426');for(let k=0;k<6;k++){R('#a29c86',72,by+24+k*6,42,2);R('#a29c86',126,by+4+k*9,40,2)}R('#d9a066',50,by+22,18,26);R('#d9a066',172,by+22,18,26);
    if(phone){R('#111',94,140,52,92);R('#bfe9ff',98,148,44,74);for(let k=0;k<4;k++)R(k%2?'#43c267':'#fff',102+k%2*10,153+k*17,26,12);R('#d9a066',84,196,14,30);R('#d9a066',142,196,14,30)}
-   const b=buf.getContext('2d');b.drawImage(cv,0,0);for(let i=0;i<H;i+=4)g.drawImage(buf,0,i*SC,W*SC,4*SC,Math.sin((calm?0:t*2)+i/16)*4,i,W,4);g.globalAlpha=.3;g.drawImage(buf,6,2,W,H);g.globalAlpha=1;if(flash){g.globalAlpha=flash*.5;R('#c4281a',0,0,W,H);g.globalAlpha=1}}}});
-const scrub=(who,line)=>play(end=>{let t=0,sp=[...Array(14)].map(()=>[24+rnd(190),60+rnd(170),3]),mx=120,my=150;const D=15;
+   const b=buf.getContext('2d');b.drawImage(cv,0,0);for(let i=0;i<H;i+=4)g.drawImage(buf,0,i*SC,W*SC,4*SC,Math.sin((calm?0:t*2)+i/16)*4,i,W,4);g.globalAlpha=.3;g.drawImage(buf,6,2,W,H);g.globalAlpha=1;}}});
+const scrub=(who,line,head='Chore time')=>play(end=>{let t=0,sp=[...Array(14)].map(()=>[24+rnd(190),60+rnd(170),3]),mx=120,my=150;const D=15;
  const hit=i=>{if(i<0||!sp[i])return;sp[i][2]--;beep(260+rnd(120),.03);if(sp[i][2]<=0)sp.splice(i,1);show(who,line,`Spots left: ${sp.length}`);if(!sp.length)end(1)};
  const at=(x,y)=>{mx=x;my=y;hit(sp.findIndex(([a,b])=>Math.hypot(a-x,b-y)<17))};
  show(who,line,'Tap or rub the dirty spots before time runs out.');buttons([['Scrub',()=>{const s_=sp[0];if(s_){mx=s_[0];my=s_[1];hit(0)}},'go']]);
- return{tap(x,y){x==null?hit(0):at(x,y)},move:at,tick(dt){t+=dt*slow();if(t>D)end((14-sp.length)/14)},draw(){for(let y=0;y<H;y+=24)for(let x=0;x<W;x+=24)R((x+y)/24%2?'#8fbcc0':'#dfe8e2',x,y,24,24);text('Chore time',120,28,20,'#1b2426');R('#1b2426',20,36,200,8);R('#43c267',20,36,200*Math.max(0,1-t/D),8);sp.forEach(([x,y,n])=>{g.globalAlpha=n/3;R('#6b4a2e',x-11,y-6,22,12);R('#6b4a2e',x-6,y-10,13,20);R('#4f3520',x-4,y-3,7,6);g.globalAlpha=1});R('#a86c3e',mx+3,my-70,5,62);R('#f6f0d8',mx-10,my-10,28,14);for(let k=0;k<5;k++)R('#d2c9a8',mx-10+k*6,my+2,3,5)}}});
+ return{tap(x,y){x==null?hit(0):at(x,y)},move:at,tick(dt){t+=dt*slow();if(t>D)end((14-sp.length)/14)},draw(){for(let y=0;y<H;y+=24)for(let x=0;x<W;x+=24)R((x+y)/24%2?'#8fbcc0':'#dfe8e2',x,y,24,24);text(head,120,28,20,'#1b2426');R('#1b2426',20,36,200,8);R('#43c267',20,36,200*Math.max(0,1-t/D),8);sp.forEach(([x,y,n])=>{g.globalAlpha=n/3;R('#6b4a2e',x-11,y-6,22,12);R('#6b4a2e',x-6,y-10,13,20);R('#4f3520',x-4,y-3,7,6);g.globalAlpha=1});R('#a86c3e',mx+3,my-70,5,62);R('#f6f0d8',mx-10,my-10,28,14);for(let k=0;k<5;k++)R('#d2c9a8',mx-10+k*6,my+2,3,5)}}});
 const LAUND=[['Bunk 4: grey socks, five',0,'#9aa3a8'],['Three-quarter guy: work shirt, $5 pinned on',1,'#e07b39'],['Top sheet, bottom bunk',2,'#f3f3ee'],['New man: everything he owns',0,'#6e6257'],['Three-quarter guy: "the good jeans", $3',1,'#33506b'],['Fitted sheet nobody can fold',2,'#dfe9f2'],['Tiny: five enormous shirts',0,'#5b4b8a'],['Three-quarter guy: interview tie, $2',1,'#b04a35'],['Pillowcase with drool map',2,'#efe6cc'],['The Professor: five cardigans',0,'#c9c2a8']];
 const washing=()=>sorting(LAUND,['30-day','Paid','Sheets'],'laundry','Laundry day','Three bags: 30-day men, paying three-quarter men, sheets.');
 const birthday=()=>play(end=>{const ppl=shuffle([['"Eleven years. By the grace of God and spite."',11],['"One year! ONE! I am going to throw up!"',1],['"Forty-two years. I knew Hub."',42],['"Five years. My wife still hides the keys."',5],['"Twenty. I came for the brisket."',20],['"Two years. Again."',2],['"Thirty-one. Do not hug me."',31],['"Seven years. Hug me."',7]]).slice(0,6);let i=0,t=0,hit=0,msg='';
@@ -404,21 +407,68 @@ const birthday=()=>play(end=>{const ppl=shuffle([['"Eleven years. By the grace o
 function rest(){goal=null;mini=null;for(const k in CAST)Object.assign(man[k],{x:CAST[k].x,y:CAST[k].y,way:[],then:null,sit:0,hide:CAST[k].hide});if(S.day>=4)Object.assign(man.newman,{hide:0,x:100,y:232});if(S.day)Object.assign(man.you,{x:76,y:44})}
 async function couch(){const y=man.you;rest();y.x=36;y.y=205;y.sit=1;hud();
  if(S.tries)await say('old',pick(['"Welcome back. Seat is still warm."','"Glad you made it. We kept your cup."']),'Sit down',has('back')?'Keep Coming Back: you kept what you learned.':'');
- S.book=1;let first=true;
+ S.book=1;let first=true,shell=true,n_=0;
  for(;;){const id=run;if(first&&!S.tries)await say('thirty','"Sit down, shut up, read the Doctor\'s Opinion."','Sit down and shut up');
-  if(await couchGame())break;if(id!=run)return;first=false;S.tries++;
-  await say('house','"Three times. On your PHONE. BLACK BAG HIM!"','I only have one sock');await say('old','You make it as far as the mailbox. "Couch is still open," he yells.','Get back on the couch')}
+  const g_=await couchGame(shell);if(id!=run)return;if(g_==1)break;first=false;
+  if(g_==.5){shell=false;await say('you','You put the book on a pillow so it looks like you. You walk to the Shell station like a man with a plan.','Go in');
+   if(Math.random()<.55){gain({b:6,h:-6});await say('you',pick(['Two taquitos and a Big Red. You are back before he turns around. The pillow got further in the book than you did.','You buy a honey bun and eat it in the bushes like a raccoon. Back on the couch. Nobody knows. The bushes know.']),'Look innocent','You got away with it. Body +6, Honesty −6');continue}
+   beep(110,.4);await say('thirty','He is in line behind you, holding eye drops and a clipboard. "Is that the DOCTOR\'S OPINION you are reading? No. That is a TAQUITO. BLACK BAG HIM!"','Can I keep the taquito?');S.tries++;await say('old','You finish the taquito in the parking lot. "Couch is still open," he yells.','Get back on the couch');continue}
+  shell=null;const N_=[['"No bed today."','You ask why. "No bed today," he says again, slower.'],['"We are full."','There are four empty beds behind him. You can both see them. "Full," he says.'],['"Maybe tomorrow."','A man who sat down an hour after you just got a bunk. He never once looked up from his book. Weird.'],['"Still full."','The Old-Timer walks by, looks at your phone, looks at your book, looks at the ceiling, and whistles.'],['"Hm. No."','You have been on this couch so long you get mail here. Your phone buzzes. Everybody looks at it. Nobody says anything.']][Math.min(n_++,4)];
+  await say('thirty',N_[0],'Why not?');await say(n_==4?'old':'thirty',N_[1],'Back to the couch',`Extra days on the couch: ${n_}`)}
  const n=S.texts||0;
- if(n>5)await choose('thirty',`"So you read ${n} texts. Now tell me what the doctor's opinion IS."`,[['"He says... drink water?"',{h:-3,r:2},'"Give me the phone." He writes your name on his clipboard, twice.'],['"I did not read it, sir."',{h:10,t:3},'"First honest thing on that couch all week. Give me the phone."']]);
- else await say('thirty',n?`"Only ${n} texts. I have seen worse. Give me the phone."`:'"You did not touch your phone once? ...What are you up to?" He takes it anyway.');
- await say('thirty','"That book goes where you go. Bed. Bathroom. Kitchen. Lose it and you are gone. And if you feel sick, holler. We get you to a doctor."');
+ if(n>5)await choose('thirty','"Phone." He holds out his hand. "Now tell me what the doctor\'s opinion IS."',[['"He says... drink water?"',{h:-3,r:2},'He writes your name on his clipboard, twice.'],['"I did not read it, sir."',{h:10,t:3},'"First honest thing on that couch all week."']]);
+ else await say('thirty','"We got a bed." No reason given. "Phone." He holds out his hand. You will see it again someday.','Hand it over');
+ await say('thirty','"That book goes where you go. Bed. Bathroom. Kitchen. Lose it and you are gone. And if you feel sick? Tough it out. We have a bucket. The bucket has a waiting list."','Hug the book','Real life: bad withdrawal can kill you. If it is bad, call 911.');
  if(!S.name){S.name=await askName();await say('thirty',S.name=='Some Guy'?'"Some Guy. Fine. I have three of those."':`"${S.name}." He writes it down. He spells it wrong. He uses pen.`)}
  await choose('house','"Why are you here?"',[['"I need help."',{h:10,t:8},'"Hm." He writes something down. "Bunk nine."'],['"My ride left."',{h:3,t:3},'The Old-Timer laughs so hard he has to sit. "Bunk nine."']]);
+ // still a couch man tonight: end of the table, then chipped in, then a bunk. The green chair is tomorrow.
+ S.slot=4;man.you.sit=0;gather(true);
+ await act('thirty','"Seven o\'clock meeting! NOT the green chair! You have not EARNED the green chair. Couch men sit at the END of the TABLE."','Go to the end of the table',[232,162]);
+ man.you.x=234;man.you.y=162;man.you.sit=1;
+ await say(pick(['ray','barb','carl']),`"${pick(LINES)}"`,'Sit there and shake');
+ tune([523,659,784]);
+ const c=await ask('house','"Anybody want to get chipped in tonight?" The whole room looks at the end of the table.',[['Walk up and get the chip',{h:8,s:6}],['Look behind you',{h:-3,t:2}]]);gain(c?{h:-3,t:2}:{h:8,s:6});
+ await say(c?'tiny':'old',c?'There is nobody behind you. It is a wall. *whispers* "He means YOU." You go get the chip.':'Everybody claps. You trip on Motorcycle Ray. You are chipped in.','Hold on to it','You are chipped in. You live here now.');
+ gather(false);
+ await act('house','"You sleep here tonight. Bunk nine. Tomorrow, seven a.m., the green chair is YOURS."','Go to your bunk',SPOT.bunk);
+ await say('you','Your first night in a bed. Tiny is in the next one. You miss the couch.','Sleep');
  S.day=1;S.slot=0;save()}
+// two minutes, no talking. Each list is [text, effects, who says it]
+const GOSSIP=[['You lean over. "Tiny has SIX pairs of socks." It travels the whole row in nine seconds.',{h:-6,r:-3},'you'],
+ ['"The Professor irons his underwear." The Professor turns around. "One must have standards."',{h:-6,t:-3},'prof'],
+ ['You take the man\'s whole inventory. His hair, his snoring, his mama. He is sitting right behind you.',{h:-8,t:-6},'tiny'],
+ ['"When you point one finger, three are pointing back at you." You check. He is right about the fingers.',{h:-4,s:2},'old'],
+ ['"TWO MINUTES! NO TALKING! And he does NOT have a glass eye!" He writes your name down. Hard.',{t:-9,h:-5},'thirty'],
+ ['"I heard he is only here for the donuts." Everybody is only here for the donuts. Nobody is hurt.',{h:-3,r:-2},'you']];
+const VAPE=[['You exhale into your shirt. Your shirt is now a chimney. Nobody says a word.',{r:-6,h:-4},'you'],
+ ['A cloud of blue raspberry drifts across the podium. "Who brought a SNOW CONE?"',{t:-9,r:-2},'house'],
+ ['You hold it in for the whole two minutes. You see Hub. He shakes his head.',{b:-4,r:-5},'you'],
+ ['You hit it. It lights up, plays a little song and says "LOW BATTERY."',{t:-10,h:-3},'thirty'],
+ ['*whispers* "Is that mango?" He would like some. Now you have a business partner.',{r:-5,h:-5},'tiny'],
+ ['You cough for eleven minutes. Crying Carl thinks you are having a breakthrough. He holds your hand.',{b:-3,h:-4,s:2},'carl']];
+async function zip(){const i=await ask('thirty','"TWO MINUTES! NO TALKING!"',[['Zip it',{s:1,t:1}],['Character assassinate another 30-day man',{h:-6}],['Sneak a vape hit',{r:-5,h:-4}]]);
+ if(!i){gain({s:1,t:1});return}const k=i==1?'gos':'vap',L=i==1?GOSSIP:VAPE;S[k]=((S[k]??rnd(6)-1)+1)%6;const [t,e,w]=L[S[k]];gain(e);await say(w,t,'NOW zip it',fx(e))}
+async function rattlesnake(){S.snake=S.day;save();tune([880,784,880,784,880]);
+ Object.assign(man.you,{x:44,y:234,sit:0,way:[]});['thirty','three','phone','tiny','old','prof','kitchen'].forEach((k,i)=>send(man[k],58+i*15,234));
+ await say('three','"RATTLESNAKE!" Nobody has moved this fast since the fire drill. Cigarettes! Pouches! VAPES! All of it free!','Get in line');
+ const i=await ask('thirty','The line goes out the door. The 30-Day Man is counting heads. "ONE each! ONE! I have a LIST!"',[['Wait your turn',{t:6,s:4}],['Cut the line',{t:-8,r:4}],['Go twice with a fake mustache',{h:-9,r:-6}],['Give a speech about freedom',{h:-5,r:3}]]);
+ const O=[['You wait an hour and get one pouch, wintergreen, slightly used. You have never been so happy.',{t:6,s:4},'you'],['Twenty-two men say "HEY" at the same time. You feel it in your chest. Back of the line.',{t:-8,r:4},'house'],
+  Math.random()<.5?['It works. "Welcome, sir," he says to the mustache. The mustache gets a vape.',{h:-9,r:-6},'thirty']:['The mustache falls in the pouches. He looks at it. He looks at you. He writes down BOTH names.',{h:-9,t:-10},'thirty'],
+  ['You say it to a man holding four cigarettes. In his mouth.',{h:-5,r:3},'you']][i];
+ gain(O[1]);await say(O[2],O[0],'Next',fx(O[1]));
+ if(i==3){S.froth=(S.froth||0)+1;foam=.01;await say('old','"Frothy," he says, lighting up.','Wipe off the foam',`Frothy emotional appeals: ${S.froth}`);foam=0}
+ gather(false)}
+const MCD=[['You eat a McDouble in total silence. Motorcycle Ray is two booths over. You both look at your trays.','The House Manager is behind you in line. The ice cream machine is broken. He takes it out on you.'],
+ ['You sit in the PlayPlace, up in the tube, where nobody can see you. A child asks if you are okay.','The 30-Day Man looks up the slide. "TWO MINUTES! NO TALKING! GET DOWN FROM THERE!"'],
+ ['You share your feelings with the self-order screen. It asks if you want to make it a large. You do.','You turn around with your tray. It is the whole meeting. They moved the meeting here. To find you.']];
 async function meeting(which){
+ const md=[2,6,11,16,21,25].indexOf(S.day);
+ if(which==1&&md>=0&&await ask('thirty','"TEN MINUTES TO SEATS!" You can see the McDonald\'s from the porch. It can see you.',[['Go to the meeting',{s:4}],['Sneak over and sit at McDonald\'s',{b:6,h:-9,s:-4}]])==1){const [win,lose]=MCD[md%3];
+  if(Math.random()<.45+md*.05){beep(110,.4);gain({h:-6});await say('house',lose,'Uh oh');return 'bag'}
+  gain({b:6,h:-9,s:-4});await say('you',win,'Sneak back in',`You got away with it. ${fx({b:6,h:-9,s:-4})}`);return}
  const at=seats[S.chair],nm=S.chair?`chair ${S.chair+1}`:'the green chair';gather(true);
  await act('thirty',['"TEN MINUTES TO SEATS!" He checks his clipboard. He checks it again.','"TEN MINUTES TO SEATS! Where is Tiny? WHERE IS TINY?"','"TEN MINUTES TO SEATS! We got visitors! Act normal!"'][which],`Go to ${nm}`,at);man.you.x=at[0];man.you.y=at[1];man.you.sit=1;
- if(which==2&&S.day%3==0){const [w,q]=VISIT[(S.day/3-1)%3];await choose(w,q,[['Say nothing. Point at the clipboard',{t:6,s:3},'The 30-Day Man sees it. One tear rolls down his cheek.'],['Answer politely',{t:-8,r:3},'"TWO MINUTES! NO TALKING!" The clipboard snaps in half.']])}else await say('thirty','"TWO MINUTES! NO TALKING!"','Zip it');
+ if(which==2&&S.day%3==0){const [w,q]=VISIT[(S.day/3-1)%3];await choose(w,q,[['Say nothing. Point at the clipboard',{t:6,s:3},'The 30-Day Man sees it. One tear rolls down his cheek.'],['Answer politely',{t:-8,r:3},'"TWO MINUTES! NO TALKING!" The clipboard snaps in half.']])}else await zip();
  const m=has('cotton')?1.6:1;
  if(!S.chair){if(S.day==1&&!which)await say('thirty','"That is the green chair. First chair you sit in, and you read How It Works. Every meeting. Seven, one and seven."','Read');
   const r=await reading(4);gain({s:Math.round(1+r*4),h:2,t:r>.7?2:0},m);await say(r>.7?'old':'house',r>.7?pick(['"Read it like that again at the next one."','"I heard every word. So did you, I hope."']):'"I have heard better reading from the microwave. Again next meeting."','Next',`${Math.round(r*4)} of 4 lines clear`)}
@@ -426,9 +476,28 @@ async function meeting(which){
  else{gain({s:3},m);await say(pick(['ray','barb','carl','ray','barb','old','sweet']),`"${pick(LINES)}"`,which==1?'Thanks for sharing':'Next')}
  if(which==2){const w=SAY.find(x=>x.d<=S.day&&!has(x.k));if(w){S.say.push(w.k);tune([523,659,784]);await say('old',`"${w.n}." You have heard it a hundred times. Tonight you hear it.`,'Keep it',`New saying: ${w.e}`)}}
  gather(false);await new Promise(r=>setTimeout(r,250))}
+const RICE=[['Fifty pounds of rice',0,'#f3efe0'],['Another fifty pounds of rice',0,'#f3efe0'],['Pinto beans',1,'#a5694a'],['Black beans',1,'#2c2524'],['Kidney beans',1,'#8f2f2a'],['Brown rice, for variety',0,'#c9a878'],['One single chicken nugget',2,'#d99a3e'],['A packet of hot sauce',2,'#d63a24'],['Beans, but older',1,'#6b4a38'],['Rice from 1994',0,'#d9d3bd'],['Half a Snickers',2,'#5a3420']];
+const LUNCH=[['Lunch. It is rice. Then you see the beans.',[['Eat it',{b:3,s:4},'It is honestly pretty good. You tell no one.'],['"I give THANKS for this BEAN!"',{h:-5,r:3},'You hold the bean up to the light. Nobody else holds up a bean.','froth'],['Hide it in the Professor\'s cardigan',{t:-8,r:-5},'He finds it at the 7 o\'clock meeting. It has been a warm day.']]],
+ ['Day two. Tiny has started naming the beans.',[['Eat in silence',{b:3,s:5},'You eat Gerald. Tiny has to leave the room.'],['Organize a hunger strike',{t:-10,r:7},'It lasts until dinner. Dinner is rice and beans.']]],
+ ['Day three. The dorm, at night, is no longer safe to sleep in.',[['Crack a window',{s:6,t:4},'You are the most popular man in the house.'],['Light a match',{t:-14,r:4},'There is a rule about this now. It is rule 22.']]]];
+async function riceStart(mine){S.rice=3;S.riceDay=S.day;save();beep(90,.7);tables();
+ await say('house','"RICE. AND. BEANS." The room goes quiet. A fork hits the floor. "Three meals a day. WHOLE house."','No...','The ultimate punishment. Three days. No donuts.');
+ await say('sweet','He is carrying the donuts away, one tray at a time. He will not look at anybody.');
+ if(mine){gain({r:4,t:-4});await say('tiny','*whispers* "Somebody did this to us." Twenty-three men turn and look at you.','Look at the floor')}
+ else await say('thirty','"Do not ask me who did it. I KNOW who did it. It is on the clipboard." Everybody looks at Tiny.');
+ gather(false)}
+async function lunch(){const i=Math.min(2,Math.max(0,3-S.rice)),bag=await choose('kitchen',...LUNCH[i]);gain({r:4});return bag}
+const DUTY=[['"CHOW IS OVER! First five chairs, KITCHEN! Ten minutes!"','One more cup of coffee','You sip it slowly. You sip it for eleven minutes. "ELEVEN!" he screams.'],
+ ['"First five chairs! KITCHEN! I am STARTING the CLOCK!" He does not have a clock. He has a clipboard.','Hide in the bathroom','A Three-Quarter Guy is cleaning it. He hands you a brush. Now you have two jobs.'],
+ ['"Kitchen duty! Green chair and the four after it! That is FIVE! I COUNTED!"','Say you are in chair six','He counts the chairs. Out loud. Twice. With his finger.']];
+async function duty(){const [q,bad,oops]=DUTY[S.duty=((S.duty??-1)+1)%3];
+ const i=await ask('thirty',q,[['Go right now',{t:3}],[bad,{t:-7}]]);gain({t:i?-7:3});if(i)await say('thirty',oops,'Run');
+ await act('kitchen','"You are mine for the next ten minutes. Everybody ate. Look at this. LOOK at it."','Get to the kitchen',SPOT.kitchen);
+ const r=await scrub('kitchen','"Forty plates, one sponge. The sponge is also a donation."','Kitchen duty');gain(r>.6?{t:5,b:2,s:2}:has('prog')?{b:2}:{t:-4,r:4},has('work')?1.5:1);
+ await say('kitchen',r>.6?'"I can see my face in this plate. I wish I had not."':'"This fork has a whole meal on it. Do it again tomorrow."','Next',`Score: ${Math.round(r*100)}%`)}
 async function chore(){
- const d=S.day,k=d==1?'pack':['coffee','sort','phone','floor','wash','bath','coffee','phone','porch','sort','pack'][(d-2)%11];
- const J={pack:['house','"New man. Bring me your bag." Five, five and five.','Go to your bunk',SPOT.bunk,packing],coffee:['phone','"I got the phone in one hand. Make the coffee?"','Go make coffee',SPOT.coffee,coffee],sort:['kitchen','"Church van just pulled up. Help me put up these donations or nobody eats."','Go to the kitchen',SPOT.kitchen,sorting],phone:['phone','"Cover the phone for me. One rule: no matter what they say, we are full."','Go to the phone',SPOT.phone,phones],floor:['thirty','"Chore time! You are on floors. You were on floors four minutes ago!"','Go mop the floor',[120,196],()=>scrub('thirty','"I can see that spot from HERE."')],wash:['laundry','"I got sheets for the whole house and one good arm. Help me sort."','Go to the laundry',[104,256],washing],bath:['show','"The three-quarter men do the bathroom, but one has called in sick. The show must go ON."','Go clean the bathroom',[140,44],()=>scrub('show','"Scrub from the DIAPHRAGM!"')],porch:['three','"Porch is a three-quarter chore. I will show you how. By watching you."','Go sweep the porch',SPOT.front,()=>scrub('three','"You missed a spot. I am enjoying this."')]}[k];
+ const d=S.day,k=d==1?'pack':S.rice==3&&d>1?'rice':['coffee','sort','phone','floor','wash','bath','coffee','phone','porch','sort','pack'][(d-2)%11];
+ const J={pack:['house','"New man. Bring me your bag." Five, five and five.','Go to your bunk',SPOT.bunk,packing],coffee:['phone','"I got the phone in one hand. Make the coffee?"','Go make coffee',SPOT.coffee,coffee],sort:['kitchen','"Church van just pulled up. Help me put up these donations or nobody eats."','Go to the kitchen',SPOT.kitchen,sorting],rice:['kitchen','"I went to culinary school for this. Help me carry it."','Go to the kitchen',SPOT.kitchen,()=>sorting(RICE,['Rice','Beans','Hide it'],'kitchen','Rice and beans','Rice, beans, or hide it before the House Manager sees.')],phone:['phone','"Cover the phone for me. One rule: no matter what they say, we are full."','Go to the phone',SPOT.phone,phones],floor:['thirty','"Chore time! You are on floors. You were on floors four minutes ago!"','Go mop the floor',[120,196],()=>scrub('thirty','"I can see that spot from HERE."')],wash:['laundry','"I got sheets for the whole house and one good arm. Help me sort."','Go to the laundry',[104,256],washing],bath:['show','"The three-quarter men do the bathroom, but one has called in sick. The show must go ON."','Go clean the bathroom',[140,44],()=>scrub('show','"Scrub from the DIAPHRAGM!"')],porch:['three','"Porch is a three-quarter chore. I will show you how. By watching you."','Go sweep the porch',SPOT.front,()=>scrub('three','"You missed a spot. I am enjoying this."')]}[k];
  if(k=='pack'&&d>1)J[1]='"Locker inspection. Five, five and five. Let us see it."';
  const forgot=d>1&&d%4!=1;S.book=forgot?0:1;
  await act(...J.slice(0,4),forgot?['Wait, where is my book?',()=>{S.book=1;$('hint').textContent='It was under your chair. Now go.';beep(620)}]:null);
@@ -445,8 +514,8 @@ async function afternoon(){const d=S.day;
  if([8,11,16,20,24].includes(d))return stepWork();
  if(d==26){Object.assign(man.show,{hide:0});await say('show','"LAST SATURDAY OF THE MONTH! Birthday night! Two hundred people! Brisket! You, new man, you are on CHIPS! Do not embarrass the theater!"','Take the chips');const r=await birthday();man.show.hide=1;gain({s:r>.6?12:5,t:r>.6?8:0,b:5,r:-8});await say('show',r>.6?'"They LAUGHED! They WEPT! Carl wept twice!"':'"You gave a two-year man forty-two years. He is telling EVERYONE."','Get a plate',`Right chips: ${Math.round(r*6)} of 6`);return}
  if([4,9,15,22].includes(d)){Object.assign(man.newman,{hide:0,x:36,y:205,way:[],sit:1,shirt:pick(['#777777','#99704a','#4f7a70']),hair:pick(['#3a2a20','#b06a30','#111111'])});
-  await say('house','"New man on the couch. Everybody slide down one."','Look over','You rotate to the next chair.');S.chair=Math.min(S.chair+1,4);
-  await choose('newman','He is shaking. He looks like you did.',[['Bring him water',{s:8,h:3},'You remember that glass. Now you are the one holding it.'],['Give him a speech',{h:-2,t:-2},'He did not need a speech. He needed the water.']]);send(man.newman,100,232);return}
+  await say('house',d==22?'"TWO new men got chipped in. Everybody slide down two."':'"New man got chipped in. He gets the green chair. Everybody slide down one."','Slide down',d==22?'You are past the first five chairs. No more kitchen duty!':'You rotate to the next chair. The first five chairs are on kitchen duty.');S.chair=d==22?6:Math.min(S.chair+1,5);
+  await choose('newman','He just came off the couch. He is shaking. He looks like you did.',[['Bring him water',{s:8,h:3},'You remember that glass. Now you are the one holding it.'],['Give him a speech',{h:-2,t:-2},'He did not need a speech. He needed the water.']]);send(man.newman,100,232);return}
  if([5,13,21,27].includes(d)){tables();beep(140,.5);await act('house','"SOUND OFF!"','Get to the tables',SPOT.table);const h=2+rnd(11);await say('house',d==5?'"We are riding the wood. We read the book out loud from page one, table of contents and all, to the end of the first half. Then we start over. Could be two hours. Could be twelve."':'"Whoever left that wet towel out, I am praying for him. Specifically."','Ride the wood');
   const r=await wood(h),c=has('pass')?3:r>.6?7:14;gain({r:c,s:4,h:4,t:r>.6?5:-4});gather(false);await say('house',r>.6?'"Now. Does anybody want to tell me about the towel?"':'"Some of you were resting your eyes. I have a list."','Next',`You rode the wood for ${h} hours.`);return}
  const ti=[6,12,18,25].indexOf(d);
@@ -471,7 +540,7 @@ async function out(why){if(why=='kicked'&&await beg())return true;
  const id=run;S.tries++;tune([330,262,196]);
  await say('you',why=='kicked'?'You carry your trash bag down the street. It rips at the corner. Five, five and five, all over the road.':why=='mad'?'The resentment boils over. You grab your bag and walk out mad at everybody.':'One minute turns into three days.','Keep going');
  await say('old','"The door swings both ways. This one is not locked. Come get on the couch."','Get back on the couch','This is not game over. You keep every saying.');
- const b=has('back')?10:0;S.day=0;S.slot=0;S.chair=0;S.step=0;S.lost=0;S.veto=0;S.book=1;S.st={s:18+b,h:24+b,b:10,t:32+b,r:35-b};save()}
+ const b=has('back')?10:0;S.day=0;S.slot=0;S.chair=0;S.step=0;S.lost=0;S.rice=0;S.riceDay=0;S.snake=-9;S.veto=0;S.book=1;S.st={s:18+b,h:24+b,b:10,t:32+b,r:35-b};save()}
 async function finish(){S.done++;S.day=30;record();save();rest();
  if(S.step<5){await say('thirty',`"Hold on. Clipboard says you did ${S.step} steps. You need FIVE to move up. SIT DOWN."`);while(S.step<5)await stepWork()}
  tune([523,659,784,1047]);gather(true);man.you.x=66;man.you.y=122;
@@ -487,11 +556,12 @@ async function begin(){const id=++run;live=true;mode='house';rest();hud();save()
   if(S.day>30)return finish();
   if(S.slot==0){if(has('halt')){const k=['s','h','b','t'].sort((a,b)=>S.st[a]-S.st[b])[0];gain({[k]:5})}if(has('first'))gain({t:3})}
   hud();const n=S.slot;let r;
-  if(n==0)await meeting(0);else if(n==1)r=await chore();else if(n==2)await meeting(1);else if(n==3)r=await afternoon();else if(n==4)await meeting(2);else r=await night();
+  if(n==0&&[10,22].includes(S.day)&&S.riceDay!=S.day&&!S.rice){await riceStart(false);if(id!=run)return}
+  if(n==0)r=await meeting(0);else if(n==1)r=await chore();else if(n==2){if(!S.rice&&S.day>2&&S.day-(S.snake??-9)>8&&(Math.random()<.2||S.day==17)){await rattlesnake();if(id!=run)return}if(S.rice>0)await lunch();if(id!=run)return;if(S.chair<5&&S.day%3==1&&S.snake!=S.day){await duty();if(id!=run)return}r=await meeting(1)}else if(n==3)r=await afternoon();else if(n==4)await meeting(2);else r=await night();
   if(id!=run)return;
   if(!r&&S.st.t<=0&&!S.veto){S.veto=1;S.st.t=22;hud();await say('house','"You are out. Pack it."');man.director.hide=0;await say('director','He looks up from his coffee. "Vetoed." He goes back to his coffee.','Unpack','The Director can veto anything. He will not do it twice.');man.director.hide=1;save()}
-  if(r=='left'||r=='book'||r=='bag'||S.st.t<=0||S.st.r>=100){const back=await out(r=='left'?'left':r=='book'||r=='bag'||S.st.t<=0?'kicked':'mad');if(id!=run)return;if(!back)continue}
-  if(++S.slot>5){S.slot=0;S.day++}save()}}
+  if(r=='left'||r=='book'||r=='bag'||S.st.t<=0||S.st.r>=100){const back=await out(r=='left'?'left':r=='book'||r=='bag'||S.st.t<=0?'kicked':'mad');if(id!=run)return;if(!back)continue;if(r=='bag'&&!S.rice&&S.slot<5&&S.day<28&&Math.random()<.5){await riceStart(true);if(id!=run)return}}
+  if(++S.slot>5){S.slot=0;S.day++;if(S.rice>0&&--S.rice==0){hud();await say('sweet','He walks in with a tray over his head like it is the Stanley Cup. "DONUTS. ARE. BACK."','Take ONE');gain({r:-10,b:3});if(id!=run)return}}save()}}
 function home(){run++;foam=0;roomy(0);live=false;mode='title';mini=null;goal=null;hud();const sv=load();let c=0;const J=['"We\'re full."','"We\'re full."','"Yeah... we\'re full."','"Sir, this is the fourth time. We\'re full."','"I recognize your breathing. We\'re full."'];
  const menu=()=>buttons([...(sv?.v==1&&sv.day?[[`Continue from day ${Math.min(sv.day,30)}`,()=>{S=sv;begin()},'go']]:[]),['Walk in and get on the couch',()=>{S=FRESH();begin()},sv?.day?'':'go'],...(rows().length?[['See who sobered up the most',()=>open_('board')]]:[]),['Call ahead first',()=>{beep(900,.2);show('phone',J[Math.min(c++,4)],'He will say this no matter what. Just show up.');menu()}]]);
  show('thirty','"You want in? Get on the couch. Or call ahead first, see how that goes. I got a clipboard and no time. PICK ONE."','Unofficial prototype. Characters are made up, except Hub, who started the place.');menu()}
@@ -500,7 +570,7 @@ function home(){run++;foam=0;roomy(0);live=false;mode='title';mini=null;goal=nul
 const PAGES={
  menu:()=>`<h2>Menu</h2><p>Tap the house to walk, or use arrow keys. Tap a man to hear him out. Your progress saves on this device.</p><p><button data-p="board">The clipboard: top scores</button></p><p><button data-p="help">Need help now?</button></p><p><button data-p="rules">House rules</button></p><p><button data-p="mute">Sound: ${mute?'off':'on'}</button></p><p><button data-p="home">Back to title</button></p>`,
  help:()=>`<h2>Need help now?</h2><p>If you or somebody you love is struggling, these are free and open day and night in the US:</p><ul><li><b>SAMHSA helpline:</b> <a href="tel:18006624357">1-800-662-4357</a></li><li><b>Crisis line:</b> call or text <a href="tel:988">988</a></li><li><b>Emergency:</b> <a href="tel:911">911</a></li></ul><p>Stopping alcohol suddenly can be dangerous. Shaking, confusion, seizures or seeing things means get medical help right away.</p>`,
- rules:()=>`<h2>House rules</h2><p>There are 21 of them.</p><ol><li>You stay on site for the first 30 days.</li><li>7 am, 1 pm and 7 pm. Every meeting.</li><li>The first chair is the green chair. The green chair reads.</li><li>Five shirts, five pants, five socks, five underwear.</li><li>On the phone, we are full.</li><li>When you hear "Sound off," get to the tables.</li><li>The House Manager has the final say. Cross him and you get black bagged.</li><li>30-day men carry the book everywhere, no matter what.</li><li>30-day men do not talk to each other.</li><li>Chores happen when the clipboard says so.</li><li>Get a sponsor. Finish Step Five or stay put.</li><li>Take one donut. One.</li></ol><p>Rules 13 to 21: nobody can remember them, but you will know when you break one.</p>`,
+ rules:()=>`<h2>House rules</h2><p>There are 21 of them.</p><ol><li>You stay on site for the first 30 days.</li><li>7 am, 1 pm and 7 pm. Every meeting.</li><li>Couch men sit at the end of the table. Once you are chipped in, you get the green chair. The green chair reads.</li><li>The first five chairs have kitchen duty. Ten minutes after chow.</li><li>Five shirts, five pants, five socks, five underwear.</li><li>On the phone, we are full.</li><li>When you hear "Sound off," get to the tables.</li><li>The House Manager has the final say. Cross him and you get black bagged.</li><li>30-day men carry the book everywhere, no matter what.</li><li>30-day men do not talk to each other.</li><li>Chores happen when the clipboard says so.</li><li>Get a sponsor. Finish Step Five or stay put.</li><li>Take one donut. One.</li><li>If it gets bad enough, the whole house eats rice and beans.</li></ol><p>Rules 15 to 21: nobody can remember them, but you will know when you break one.</p>`,
  board:()=>{const a=rows();return `<h2>Who sobered up the most</h2>${a.length?`<table class="board"><tr><th></th><th>Name</th><th>Day</th><th>Score</th></tr>${a.slice(0,20).map((x,i)=>`<tr class="${S.name&&x.name.toLowerCase()==S.name.toLowerCase()?'me':''}"><td>${i+1}</td><td>${esc(x.name)}</td><td>${+x.day||0}</td><td>${+x.score||0}</td></tr>`).join('')}</table>`:'<p>Nobody yet. Finish a day and the 30-Day Man will write you down.</p>'}<p>100 points a day, plus your good stats, minus resentment and trips back to the couch. This board shows players on this phone.</p>`},
  soon:()=>`<h2>The 90-day dorm</h2><p>Thirty beds, a job, rent, Step Eight, and the bathroom is your problem now. You also read the book to a 30-day man for an hour a day, and you finally understand the clipboard. This chapter is not built yet.</p>`,
  say:()=>`<h2>Sayings</h2>${live&&has('let')&&S.letDay!=S.day?'<p><button data-p="let">Use Let Go: resentment −25</button></p>':''}<ul>${SAY.map(s=>`<li>${has(s.k)?`<b>${s.n}.</b> ${s.e}`:`Heard on day ${s.d}`}</li>`).join('')}</ul>`};
