@@ -405,7 +405,7 @@ function rest(){goal=null;mini=null;for(const k in CAST)Object.assign(man[k],{x:
 async function couch(){const y=man.you;rest();y.x=36;y.y=205;y.sit=1;hud();
  if(S.tries)await say('old',pick(['"Welcome back. Seat is still warm."','"Glad you made it. We kept your cup."']),'Sit down',has('back')?'Keep Coming Back: you kept what you learned.':'');
  S.book=1;let first=true;
- for(;;){const id=run;if(first&&!S.tries)await say('thirty','"That is the couch. You live there now. Sit. Do not touch anything. Do not touch the COUCH."','Sit on the couch');
+ for(;;){const id=run;if(first&&!S.tries)await say('thirty','"Sit down, shut up, read the Doctor\'s Opinion."','Sit down and shut up');
   if(await couchGame())break;if(id!=run)return;first=false;S.tries++;
   await say('house','"Three times. On your PHONE. BLACK BAG HIM!"','I only have one sock');await say('old','You make it as far as the mailbox. "Couch is still open," he yells.','Get back on the couch')}
  const n=S.texts||0;
