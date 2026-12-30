@@ -79,12 +79,12 @@ const CAST={
  you:{n:'You',skin:'#d9a066',hair:'#5b3a22',shirt:'#8a8f98',pants:'#3d4c63',x:36,y:214},
  thirty:{n:'30-Day Man',skin:'#8d5a3a',hair:'#1d1512',shirt:'#e9b33f',pants:'#2f3f55',x:120,y:200,clip:1,say:['Where are you supposed to be? No, really, I lost my place.','I got 24 men and one clipboard. ONE.','My eye has been twitching since Tuesday.','If you see Tiny, tell him he is late. For everything.']},
  phone:{n:'Phone Man',skin:'#e6b98a',hair:'#a8552a',shirt:'#3f8ea0',pants:'#4a3b32',x:166,y:200,say:["We're full. Sorry. Habit.",'I make the coffee AND answer the phone. I contain multitudes.',"Phone rings, I say we're full. Want in? Come get on the couch."]},
- kitchen:{n:'Kitchen Manager',skin:'#c68642',hair:'#ffffff',shirt:'#f3f3f3',pants:'#39424e',hat:'chef',x:196,y:52,say:['I went through this whole house. Couch, green chair, three-quarter, next door. NOW I get the hat.','Somebody donated 40 pounds of okra. Guess what we are having.','Everybody eats. That is the whole job.','Touch that pan and you and me got a problem to pray about.']},
+ kitchen:{n:'Kitchen Manager',skin:'#c68642',hair:'#ffffff',shirt:'#f3f3f3',pants:'#39424e',hat:'chef',x:36,y:52,say:['I went through this whole house. Couch, green chair, three-quarter, next door. NOW I get the hat.','Somebody donated 40 pounds of okra. Guess what we are having.','Everybody eats. That is the whole job.','Touch that pan and you and me got a problem to pray about.']},
  house:{n:'House Manager',skin:'#a56b46',hair:'#2a2a2a',shirt:'#8f2f26',pants:'#22282c',hat:'cap',x:176,y:252,say:['Is that how we make a bed?','I am not mad. This is my face.','You got a chore or you got a bus stop.']},
  sweet:{n:'Sweets Man',skin:'#f0c8a0',hair:'#d8b24a',shirt:'#d96f94',pants:'#4b4f6b',x:212,y:222,say:['Donuts left, muffins right. I run a clean table.','One. Take ONE. I count.','Sugar is not on the list of things I have surrendered.']},
- old:{n:'The Old-Timer',skin:'#dcae88',hair:'#e8e8e8',shirt:'#5d7a4a',pants:'#5a4a3a',beard:1,x:64,y:166,say:['Keep coming back.','If you want what we have, do the dishes.','I have been wrong sober. It is still better.']},
- tiny:{n:'Tiny',skin:'#6f4429',hair:'#111111',shirt:'#5b4b8a',pants:'#30343c',big:1,x:176,y:124,say:['*whispers* I do not snore.','*whispers* You gonna eat that?']},
- prof:{n:'The Professor',skin:'#efcaa5',hair:'#70462a',shirt:'#c9c2a8',pants:'#5c4b3c',x:212,y:124,say:['*whispers* Technically, whispering is not talking.','*whispers* My case is different. They laughed for a full minute.']},
+ old:{n:'The Old-Timer',skin:'#dcae88',hair:'#e8e8e8',shirt:'#5d7a4a',pants:'#5a4a3a',beard:1,x:121,y:158,say:['Keep coming back.','If you want what we have, do the dishes.','I have been wrong sober. It is still better.']},
+ tiny:{n:'Tiny',skin:'#6f4429',hair:'#111111',shirt:'#5b4b8a',pants:'#30343c',big:1,x:146,y:122,say:['*whispers* I do not snore.','*whispers* You gonna eat that?']},
+ prof:{n:'The Professor',skin:'#efcaa5',hair:'#70462a',shirt:'#c9c2a8',pants:'#5c4b3c',x:194,y:122,say:['*whispers* Technically, whispering is not talking.','*whispers* My case is different. They laughed for a full minute.']},
  randy:{n:'Randy, Remodeling',skin:'#e0a884',hair:'#c9b28a',shirt:'#e07b39',pants:'#6b6b5a',x:230,y:262,hide:1,say:['I got you next week.']},
  newman:{n:'The New Man',skin:'#d3a27a',hair:'#3a2a20',shirt:'#777777',pants:'#444444',x:36,y:214,hide:1,say:['*whispers* Is it always this loud?','*whispers* I am only staying till Friday.']},
  laundry:{n:'Laundryman',skin:'#7d4e33',hair:'#1a1411',shirt:'#f0f0ea',pants:'#3f8ea0',x:104,y:250,say:['Best job in the house. Three men want me gone.','30-day men, bag it and tag it. Three-quarter men, cash.','I know things about this house. I have seen the sheets.']},
@@ -94,7 +94,7 @@ const CAST={
  carl:{n:'Crying Carl',skin:'#8a5a3c',hair:'#20140e',shirt:'#6fa8c9',pants:'#4a4a4a',x:74,y:258,hide:1,say:['*already crying* I am just so grateful for folding chairs.']},
  director:{n:'The Director',skin:'#e0b48c',hair:'#6e6e6e',shirt:'#24476b',pants:'#1e2730',tie:1,x:80,y:258,hide:1},
  show:{n:'The Showman',skin:'#e8bd98',hair:'#cfcfcf',shirt:'#6b2f7a',pants:'#1e1e28',scarf:1,x:80,y:258,hide:1},
- hub:{n:'The Ghost of Hub Carroll',skin:'#d8f3f0',hair:'#f2ffff',shirt:'#b5dfe0',pants:'#8fc6cb',hat:'fedora',ghost:1,x:76,y:60,hide:1},
+ hub:{n:'The Ghost of Hub Carroll',skin:'#d8f3f0',hair:'#f2ffff',shirt:'#b5dfe0',pants:'#8fc6cb',hat:'fedora',ghost:1,x:180,y:60,hide:1},
  disease:{n:'Your Disease',skin:'#9bb0a0',hair:'#161616',shirt:'#151515',pants:'#151515',shades:1,x:80,y:258,hide:1}
 };
 const SAY=[
@@ -243,17 +243,18 @@ addEventListener('pointerdown',()=>{try{ac??=new AudioContext;if(ac.state!='runn
 const tune=a=>a.forEach((f,i)=>setTimeout(()=>beep(f,.16),i*110));
 
 /* ---------- map ---------- */
-const BX=[6,26,46,90,110,130],bunks=[14,50].flatMap(y=>BX.map(x=>[x,y]));
-const seats=[...Array(9)].map((_,i)=>i<5?[22+i*26,126]:[35+(i-5)*26,154]);
-const walls=[[150,0,4,84],[0,80,62,4],[88,80,96,4],[208,80,32,4],[0,174,98,4],[132,174,108,4]];
-const solid=[...walls,...bunks.map(([x,y])=>[x,y,16,26]),[0,0,240,12],[156,12,84,20],[222,32,18,24],[158,104,72,12],[158,140,72,12],[56,92,20,10],[14,190,46,16],[146,208,34,12],[190,196,44,14],[190,240,34,14],[110,246,34,18],[0,268,240,4]];
+const BX=[113,130,147,190,207,224],bunks=[14,50].flatMap(y=>BX.map(x=>[x,y]));
+const TX=[22,46,70,94,146,170,194,218],chairs=[122,153].flatMap(y=>TX.map(x=>[x,y]));
+const seats=[0,1,2,3,4,8,9,10,11].map(i=>chairs[i]);
+const walls=[[74,0,4,84],[108,0,4,84],[0,80,24,4],[50,80,31,4],[105,80,58,4],[190,80,50,4],[0,174,98,4],[132,174,108,4]];
+const solid=[...walls,...bunks.map(([x,y])=>[x,y,16,26]),[0,0,240,12],[0,12,74,20],[56,32,18,24],[78,12,30,18],[12,126,94,12],[136,126,92,12],[56,92,20,10],[14,190,46,16],[146,208,34,12],[190,196,44,14],[190,240,34,14],[110,246,34,18],[0,268,240,4]];
 const GW=30,GH=34,open=[];
 for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const X=x*8+4,Y=y*8+4;open[y*GW+x]=X>3&&X<W-3&&!solid.some(([a,b,w,h])=>X>=a-1&&X<=a+w+1&&Y>=b&&Y<=b+h+1)}
 function near(x,y){let b=0,bd=1e9;for(let i=0;i<open.length;i++)if(open[i]){const d=(i%GW*8+4-x)**2+((i/GW|0)*8+4-y)**2;if(d<bd){bd=d;b=i}}return b}
 function path(x0,y0,x1,y1){const s=near(x0,y0),e=near(x1,y1),prev=new Map([[s,-1]]),q=[s];
  for(let n=0;n<q.length;n++){const c=q[n];if(c==e)break;const cx=c%GW;for(const d of [1,-1,GW,-GW]){const k=c+d;if(k<0||k>=open.length||!open[k]||prev.has(k)||(d==1&&cx==GW-1)||(d==-1&&cx==0))continue;prev.set(k,c);q.push(k)}}
  const out=[];if(!prev.has(e))return out;for(let c=e;c!=-1;c=prev.get(c))out.unshift([c%GW*8+4,(c/GW|0)*8+4]);out.shift();return out}
-const SPOT={couch:[36,214],coffee:[160,230],phone:[160,230],kitchen:[196,44],bunk:[76,44],table:[194,126],house:[180,260],front:[80,258]};
+const SPOT={couch:[36,214],coffee:[160,230],phone:[160,230],kitchen:[36,44],bath:[93,48],bunk:[180,44],table:[170,122],house:[180,260],front:[80,258]};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const man={};for(const k in CAST)man[k]={k,...CAST[k],way:[],f:0,sit:0};
 function send(m,x,y,then){m.sit=0;m.way=path(m.x,m.y,x,y);m.then=()=>{if(then){m.x=x;m.y=y;then()}}}
@@ -261,10 +262,10 @@ function gather(on){const ks=['thirty','phone','sweet','old','tiny','prof'];
  let list=[...Array(9).keys()].filter(i=>i!=S.chair);
  if(S.chair>0&&!man.newman.hide){list=list.filter(i=>i);if(on)send(man.newman,...seats[0],()=>man.newman.sit=1)}
  ks.forEach((k,i)=>on?send(man[k],...seats[list[i]],()=>man[k].sit=1):send(man[k],CAST[k].x,CAST[k].y));
- if(on){[['ray',166,124],['barb',200,124],['carl',184,162]].forEach(([k,x,y])=>{const m=man[k];if(m.hide){m.hide=0;m.x=80;m.y=258}send(m,x,y)})}else for(const k of['ray','barb','carl'])send(man[k],80,258,()=>man[k].hide=1);
- on?send(man.house,66,112):send(man.house,CAST.house.x,CAST.house.y);
+ if(on){[['ray',170,122],['barb',194,122],['carl',170,153]].forEach(([k,x,y])=>{const m=man[k];if(m.hide){m.hide=0;m.x=80;m.y=258}send(m,x,y,()=>m.sit=1)})}else for(const k of['ray','barb','carl'])send(man[k],80,258,()=>man[k].hide=1);
+ on?send(man.house,121,114):send(man.house,CAST.house.x,CAST.house.y);
  if(!on&&!man.newman.hide)send(man.newman,100,232)}
-function tables(){['thirty','phone','sweet','old','tiny','prof'].forEach((k,i)=>send(man[k],166+(i%4)*18,i<4?124:162));send(man.house,146,122)}
+function tables(){['thirty','phone','sweet','old','tiny','prof'].forEach((k,i)=>send(man[k],...chairs[[4,6,7,12,13,14][i]],()=>man[k].sit=1));send(man.house,121,114)}
 
 /* ---------- art ---------- */
 const R=(c,x,y,w,h,q=g)=>{q.fillStyle=c;q.fillRect(x|0,y|0,w,h)};
@@ -273,20 +274,24 @@ const buf=document.createElement('canvas');buf.width=W*SC;buf.height=H*SC;
 function wheel(q,x,y,r,c){q.strokeStyle=c;q.lineWidth=r/5;q.beginPath();q.arc(x,y,r*.68,0,7);q.stroke();q.lineWidth=r/7;for(let i=0;i<8;i++){const a=i*Math.PI/4;q.beginPath();q.moveTo(x,y);q.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);q.stroke()}q.fillStyle=c;q.beginPath();q.arc(x,y,r*.22,0,7);q.fill()}
 function house(){const q=bg.getContext('2d');q.setTransform(SC,0,0,SC,0,0);const r=(c,x,y,w,h)=>R(c,x,y,w,h,q);
  r('#c9b58f',0,0,W,H);
- for(let y=0;y<84;y+=8)for(let x=0;x<150;x+=8)r((x+y)/8%2?'#6f98a0':'#7aa4ab',x,y,8,8);
- for(let y=0;y<84;y+=8)for(let x=152;x<W;x+=8)r((x+y)/8%2?'#e6e2d4':'#c5cfca',x,y,8,8);
+ for(let y=0;y<84;y+=8)for(let x=112;x<W;x+=8)r((x+y)/8%2?'#6f98a0':'#7aa4ab',x,y,8,8);
+ for(let y=0;y<84;y+=8)for(let x=0;x<76;x+=8)r((x+y)/8%2?'#e6e2d4':'#c5cfca',x,y,8,8);
+ for(let y=0;y<84;y+=5)for(let x=76;x<112;x+=5)r((x+y-76)/5%2?'#f4f7f6':'#9cc7cf',x,y,5,5);
  for(let y=84;y<176;y+=6){r('#a9784a',0,y,W,6);r('#946639',0,y+5,W,1);for(let x=(y/6%2)*20;x<W;x+=40)r('#946639',x,y,1,6)}
  for(let y=178;y<H;y+=8)for(let x=0;x<W;x+=8)r((x+y)/8%2?'#c7a27c':'#d2af88',x,y,8,8);
  r('#e9dfc3',0,0,W,12);r('#b04a35',0,9,W,3);
- [20,70,115,190].forEach(x=>{r('#5b6b70',x,1,20,8);r('#a8dbe6',x+1,2,8,6);r('#a8dbe6',x+11,2,8,6)});
+ [20,83,127,203].forEach(x=>{r('#5b6b70',x,1,20,8);r('#a8dbe6',x+1,2,8,6);r('#a8dbe6',x+11,2,8,6)});
  walls.forEach(([x,y,w,h])=>{if(w>h){r('#f0e6cb',x,y-4,w,5);r('#d8c9a4',x,y+1,w,6);r('#b04a35',x,y+6,w,2)}else r('#f0e6cb',x,y,w,h)});
  const cl=['#b04a35','#3f6fa0','#5d7a4a','#7a5a96'];
  bunks.forEach(([x,y],i)=>{r('#0003',x+2,y+3,16,26);r('#4b2f1f',x,y,16,26);r(cl[i%4],x+1,y+9,14,15);r('#ffffff33',x+1,y+9,14,2);r('#f7f4e8',x+3,y+2,10,6);r('#6d4730',x,y+24,16,3)});
- r('#8b9aa0',156,12,84,16);r('#eef2f2',156,12,84,5);r('#5f6d72',156,28,84,4);r('#2b2f33',164,13,22,12);[168,178].forEach(x=>{r('#ee6b4d',x,15,4,3);r('#6b7378',x,20,4,3)});r('#5aa6c4',198,14,16,9);r('#dfe7ea',222,30,18,26);r('#9aa8ad',222,42,18,1);r('#5f6d72',225,34,1,6);r('#5f6d72',225,45,1,8);
+ r('#8b9aa0',0,12,74,16);r('#eef2f2',0,12,74,5);r('#5f6d72',0,28,74,4);r('#2b2f33',6,13,22,12);[10,20].forEach(x=>{r('#ee6b4d',x,15,4,3);r('#6b7378',x,20,4,3)});r('#5aa6c4',36,14,16,9);r('#dfe7ea',56,30,18,26);r('#9aa8ad',56,42,18,1);r('#5f6d72',59,34,1,6);r('#5f6d72',59,45,1,8);
+ r('#fff',80,12,11,6);r('#c9d2d4',80,17,11,1);r('#fff',81,18,9,10);r('#5aa6c4',83,20,5,5);r('#c9d2d4',82,28,7,2);r('#c9d2d4',95,18,12,10);r('#fff',94,16,13,8);r('#5aa6c4',97,18,7,4);r('#5f6d72',100,13,2,5);
  r('#7a4c2a',56,92,20,10);r('#9b6538',56,90,20,5);
- wheel(q,130,97,9,'#6b3f22');
- seats.forEach(([x,y],i)=>{const c=i?'#6f7f86':'#2fae57',d=i?'#4c5a60':'#1a7539';r('#0003',x-6,y+3,14,4);r(d,x-7,y-12,14,12);r(c,x-6,y-11,12,8);r(c,x-7,y-2,14,5);r(d,x-6,y+3,2,4);r(d,x+4,y+3,2,4)});
- [104,140].forEach(y=>{r('#0003',160,y+4,72,12);r('#5e3a1f',158,y+8,72,5);r('#8a5630',158,y,72,9);r('#a86c3e',158,y,72,2);for(let i=0;i<4;i++){r('#23406b',164+i*17,y+2,10,6);r('#f6f0d8',165+i*17,y+3,8,4)}r('#6f4526',160,y+18,68,3)});
+ wheel(q,121,97,9,'#6b3f22');
+ const chair=([x,y],i)=>{const c=i?'#6f7f86':'#2fae57',d=i?'#4c5a60':'#1a7539';r('#0003',x-6,y+3,14,4);r(d,x-7,y-12,14,12);r(c,x-6,y-11,12,8);r(c,x-7,y-2,14,5);r(d,x-6,y+3,2,4);r(d,x+4,y+3,2,4)};
+ chairs.slice(0,8).forEach(chair);
+ [[12,94],[136,92]].forEach(([x,w],k)=>{r('#0003',x+2,130,w,12);r('#5e3a1f',x+3,134,3,8);r('#5e3a1f',x+w-6,134,3,8);r('#6f4526',x,133,w,4);r('#8a5630',x,125,w,9);r('#a86c3e',x,125,w,2);TX.slice(k*4,k*4+4).forEach(c=>{r('#23406b',c-5,127,10,6);r('#f6f0d8',c-4,128,8,4)})});
+ chairs.slice(8).forEach(c=>chair(c,1));
  r('#0003',16,194,46,16);r('#7b4a5c',14,186,46,12);r('#94596e',17,190,19,10);r('#94596e',38,190,19,10);r('#5f3746',14,198,46,8);r('#7b4a5c',11,190,5,16);r('#7b4a5c',58,190,5,16);r('#c9b58f',24,191,6,4);
  r('#0003',148,212,34,12);r('#6d4730',146,206,34,14);r('#8f6242',146,206,34,5);r('#222',150,203,9,6);r('#ddd',152,204,4,2);r('#333c40',166,197,10,12);r('#ee6b4d',168,199,2,2);r('#a8dbe6',168,203,6,4);
  r('#0003',192,200,44,14);r('#f7f4e8',190,194,44,10);r('#d9d2ba',190,204,44,7);for(let i=0;i<5;i++){r(i<3?'#dfa04b':'#6b62b8',193+i*8,195,6,5);r(i<3?'#7b4320':'#c9a56c',195+i*8,196,2,2)}
@@ -294,7 +299,7 @@ function house(){const q=bg.getContext('2d');q.setTransform(SC,0,0,SC,0,0);const
  r('#4b2f1f',72,178,20,3);r('#f6f0d8',74,181,18,14);for(let i=0;i<4;i++)r('#7b8a8d',76,183+i*3,12,1);
  r('#3d6f78',66,264,30,8);r('#b04a35',70,258,22,7);
  [110,128].forEach(x=>{r('#0003',x+2,248,16,18);r('#e8edee',x,244,16,20);r('#9aa8ad',x,244,16,4);r('#37545c',x+3,251,10,10);r('#7fd3d6',x+5,253,6,6)});
- q.fillStyle='#4a3a2a';q.font='8px "Pixelify Sans",monospace';q.textAlign='center';[['Dorm',76,72],['Kitchen',196,78],['Phone',163,232],['Sweets',212,190],['Office',207,266],['Laundry',127,240]].forEach(a=>q.fillText(...a));
+ q.fillStyle='#4a3a2a';q.font='8px "Pixelify Sans",monospace';q.textAlign='center';[['Kitchen',37,78],['Bath',93,78],['Dorm',177,78],['Phone',163,232],['Sweets',212,190],['Office',207,266],['Laundry',127,240]].forEach(a=>q.fillText(...a));
 }
 function guy(m,q=g){if(m.ghost){q.globalAlpha=.7}const x=m.x|0,y=m.y|0,st=m.way.length&&m.f*8%2<1,s=m.sit?3:0,w=m.big?2:0;
  R('#0004',x-6-w,y-1,12+2*w,3,q);
@@ -557,9 +562,9 @@ const nodOff=(D=15,lines=DRONE)=>play(end=>{D=Math.max(16,D+3);let lid=.1,t=0,li
    text('Stay awake',120,16,14,lid>.12?'#fff1c9':'#1b2426');if(nap>0)text('z z z',120,120,24,'#fff');if(mt>0){R('#1a1012',14,246,212,22);text(msg,120,262,14,'#ffcf4a')}}}});
 
 /* ---------- the story ---------- */
-function rest(){goal=null;man.you.clip=S.job=='thirty'?1:0;mini=null;for(const k in CAST)Object.assign(man[k],{x:CAST[k].x,y:CAST[k].y,way:[],then:null,sit:0,hide:CAST[k].hide});if(S.day>2)Object.assign(man.newman,{hide:0,x:100,y:232});if(S.day)Object.assign(man.you,S.slot>0&&S.slot<5?{x:194,y:126}:{x:76,y:44});if(S.slot>4)bunks_()}
+function rest(){goal=null;man.you.clip=S.job=='thirty'?1:0;mini=null;for(const k in CAST)Object.assign(man[k],{x:CAST[k].x,y:CAST[k].y,way:[],then:null,sit:0,hide:CAST[k].hide});if(S.day>2)Object.assign(man.newman,{hide:0,x:100,y:232});if(S.day)Object.assign(man.you,S.slot>0&&S.slot<5?{x:170,y:122}:{x:180,y:44});if(S.slot>4)bunks_()}
 // the dorm is only open at night
-function bunks_(){send(man.tiny,112,46);send(man.prof,70,46)}
+function bunks_(){send(man.tiny,188,46);send(man.prof,172,46)}
 const WAIT={2:'"No bed today." You ask why. "No bed today," he says again, slower.',3:'There are four empty beds behind him. You can both see them. "Full," he says.',4:'"See that fella?" A man who sat down an hour after you just got a bunk. "Never looked up from his book once." He looks at your phone. He looks at the ceiling. He whistles.',5:'You have been on this couch so long that you get mail here. Your phone buzzes. Everybody looks at it. Nobody says anything.'};
 async function couch(){const y=man.you;rest();y.x=36;y.y=205;y.sit=1;hud();
  if(S.tries)await say('old',pick(['"Welcome back. Seat is still warm."','"Glad you made it. We kept your cup."']),'Sit down',has('back')?'Keep Coming Back: you kept what you learned.':'');
@@ -810,7 +815,7 @@ async function shift(){const q=S.tq,k=q.job,J=JOB3[k],hired=k=='wait'&&(q.wait||
  q.cash+=pay;gain(e);tune([660,880]);await say(w,t,`Get paid: $${pay}`,`${k=='career'?`Career: ${Math.min(5,q.car)} of 5. `:k=='wait'?`${MADE()} `:''}${fx(e)}`)}
 const READ3=[['The new man you read to has not blinked in ten minutes. You read louder.',{s:5,h:3}],['You read the 30-day man a whole chapter. He says, "Is there a movie?" You used to be this man. It was six weeks ago.',{s:6,c:3}],['He falls asleep on your shoulder. The 30-Day Man walks by and points at him. You put a finger to your lips. You have become one of THEM.',{s:6,t:4}],['He corrects your reading. He is right. You make him read the rest.',{h:5,s:3}]];
 async function duty3(){const w=S.tq.wk;if(w%2){await say('thirty','"Three-quarter man! You read to a 30-day man, one hour, every day! That is the DEAL!" He is hiding behind the clipboard.','Open the book');const [t,e]=READ3[(w>>1)%4];gain(e);return say('newman',t,'Close the book',fx(e))}
- await act('house','"Three-quarter men clean the bathroom. Thirty men used it today. ONE of them has a mustache now. Go see."','Face the bathroom',[120,196]);const v=await scrub('house','"I want to EAT in there. I will not. But I want to be ABLE to."','The bathroom');const e=v>.6?{t:6,s:2}:{t:-5,r:4};gain(e);await say('house',v>.6?'"I can see myself in that toilet." He seems moved.':'"No. NO. Close the door. We live without a bathroom now."','Next',fx(e))}
+ await act('house','"Three-quarter men clean the bathroom. Thirty men used it today. ONE of them has a mustache now. Go see."','Face the bathroom',SPOT.bath);const v=await scrub('house','"I want to EAT in there. I will not. But I want to be ABLE to."','The bathroom');const e=v>.6?{t:6,s:2}:{t:-5,r:4};gain(e);await say('house',v>.6?'"I can see myself in that toilet." He seems moved.':'"No. NO. Close the door. We live without a bathroom now."','Next',fx(e))}
 const MCD=['You walk to McDonald\'s in broad daylight. Nobody stops you. You tell the cashier, "I am ALLOWED to be here." She says, "Okay."','You eat a McDouble like a KING. Motorcycle Ray is two booths over. You nod at each other. Free men.'];
 // [who, question, [option, effect, reply, money], ...]
 const LIFE=[
