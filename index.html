@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Wheelhouse</title>
+<meta name="claude:search" content="A funny retro pixel-art life sim about a man's first 30 days in a 12-step recovery house. Sneak texts on the couch, walk the house, read from the green chair, tell callers we're full, pour coffee, pack five of everything and collect recovery sayings as powers. Plays on phones and computers. Also known as a sober house game or recovery RPG.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="The Wheelhouse: survive 30 days">
+<meta property="og:description" content="Get on the couch. Hide your phone. Read from the green chair. A funny pixel game about the last house on the block.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://robots4dindin.github.io/the-wheelhouse-game/">
+<meta property="og:image" content="https://robots4dindin.github.io/the-wheelhouse-game/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--deep:#0f3036;--mid:#1c4b51;--paper:#f6f0d8;--ink:#1b2426;--brick:#b04a35;--green:#43c267}
+*{box-sizing:border-box;min-width:0;font-variant-ligatures:none!important}
+html,body{height:100%}
+body{font-variant-ligatures:none;margin:0;background:var(--deep);color:var(--paper);font:20px/1.2 VT323,ui-monospace,monospace;overflow:hidden}
+h1,h2,button,.who,a.btn{font-family:"Pixelify Sans",VT323,sans-serif}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:1100px;margin:auto}
+header{padding:6px 12px;display:grid;gap:4px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#when{font:700 20px "Pixelify Sans",sans-serif}
+.tools{display:flex;gap:4px}
+.tools button,.tools a{min-height:44px;padding:0 10px;font-size:16px;background:var(--mid);color:var(--paper);border:0;display:grid;place-items:center;text-decoration:none;font-family:"Pixelify Sans",sans-serif;cursor:pointer}
+.tools a{background:var(--green);color:#08210f}
+#stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:16px;line-height:1}
+#stats i{display:block;height:8px;background:#08191d;margin-top:3px}
+#stats b{display:block;height:8px;background:#7fd3d6}
+#stats .r b{background:#ee6b4d}
+#stage{position:relative;overflow:hidden;background:#08191d}
+#cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;touch-action:none;cursor:pointer;display:block}
+#panel{background:var(--paper);color:var(--ink);padding:10px 12px 12px;border-top:6px solid var(--brick);height:min(322px,47vh);overflow-y:auto}
+.talk{display:flex;gap:10px;align-items:flex-start}
+#face{width:64px;height:64px;flex:none;image-rendering:pixelated;background:#8fc4c1}
+.who{font-weight:700;font-size:18px;color:#8b2f1e}
+#txt{margin:0;font-size:21px}
+#hint{min-height:20px;font-size:18px;color:#1b5a60}
+#opts{display:grid;gap:6px;margin-top:6px}
+#opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#opts button,a.btn,dialog button{min-height:44px;padding:8px 12px;border:0;border-bottom:4px solid #08191d;background:var(--mid);color:#fff;font-size:17px;text-align:left;cursor:pointer;text-decoration:none;display:block}
+#opts.three button{text-align:center;padding:8px 4px}
+#opts button:active{transform:translateY(2px)}
+#opts button.go,a.btn{background:var(--green);color:#08210f;border-color:#1b7436}
+#opts small{display:block;font:16px VT323,monospace;opacity:.95}
+:focus-visible{outline:3px solid #ff9c5b;outline-offset:2px}
+dialog{background:var(--paper);color:var(--ink);border:6px solid var(--brick);max-width:min(560px,94vw);max-height:88vh;overflow:auto;padding:16px;font-size:20px}
+dialog::backdrop{background:#08191dcc}
+dialog h2{margin:0 0 8px;font-size:26px}dialog a{color:#12525a}dialog a.btn{color:#08210f;margin:10px 0}
+dialog li{margin-bottom:5px}dialog ul,dialog ol{padding-left:26px;margin:8px 0}
+@media(min-width:760px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1.25fr) minmax(280px,1fr)}header{grid-column:1/-1}#panel{height:auto;border-top:0;border-left:6px solid var(--brick)}}
+@media(max-height:680px) and (max-width:759px){#panel{height:46vh}#face{width:48px;height:48px}}
+</style></head><body>
+<div id="app">
+<header><div class="row"><span id="when">The Wheelhouse</span><span class="tools"><button id="bSay">Sayings</button><button id="bMenu">Menu</button><a id="bGive" href="https://thewheelhouse.networkforgood.com/projects/142817-recovery-program" target="_blank" rel="noopener">Donate</a></span></div><div id="stats"></div></header>
+<div id="stage"><canvas id="cv" width="720" height="816" aria-label="Pixel view of the house. Every action also has a button beside or below it."></canvas></div>
+<section id="panel" aria-live="polite"><div class="talk"><canvas id="face" width="64" height="64" aria-hidden="true"></canvas><div><div class="who" id="who"></div><p id="txt"></p></div></div><div id="hint"></div><div id="opts"></div></section>
+</div>
+<dialog id="dlg"><div id="dbody"></div><button id="dclose">Close</button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),W=240,H=272,SC=3;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- words ---------- */
+const CAST={
+ you:{n:'You',skin:'#d9a066',hair:'#5b3a22',shirt:'#8a8f98',pants:'#3d4c63',x:36,y:214},
+ thirty:{n:'30-Day Man',skin:'#8d5a3a',hair:'#1d1512',shirt:'#e9b33f',pants:'#2f3f55',x:120,y:200,clip:1,say:['Where are you supposed to be? No, really, I lost my place.','I got 24 men and one clipboard. ONE.','My eye has been twitching since Tuesday.','If you see Tiny, tell him he is late. For everything.']},
+ phone:{n:'Phone Man',skin:'#e6b98a',hair:'#a8552a',shirt:'#3f8ea0',pants:'#4a3b32',x:166,y:200,say:["We're full. Sorry. Habit.",'I make the coffee AND answer the phone. I contain multitudes.',"Phone rings, I say we're full. Want in? Come get on the couch."]},
+ kitchen:{n:'Kitchen Manager',skin:'#c68642',hair:'#ffffff',shirt:'#f3f3f3',pants:'#39424e',hat:'chef',x:196,y:52,say:['Somebody donated 40 pounds of okra. Guess what we are having.','Everybody eats. That is the whole job.','Touch that pan and you and me got a problem to pray about.']},
+ house:{n:'House Manager',skin:'#a56b46',hair:'#2a2a2a',shirt:'#8f2f26',pants:'#22282c',hat:'cap',x:176,y:252,say:['Is that how we make a bed?','I am not mad. This is my face.','You got a chore or you got a bus stop.']},
+ sweet:{n:'Sweets Man',skin:'#f0c8a0',hair:'#d8b24a',shirt:'#d96f94',pants:'#4b4f6b',x:212,y:222,say:['Donuts left, muffins right. I run a clean table.','One. Take ONE. I count.','Sugar is not on the list of things I have surrendered.']},
+ old:{n:'The Old-Timer',skin:'#dcae88',hair:'#e8e8e8',shirt:'#5d7a4a',pants:'#5a4a3a',beard:1,x:64,y:166,say:['Keep coming back.','If you want what we have, do the dishes.','I have been wrong sober. It is still better.']},
+ tiny:{n:'Tiny',skin:'#6f4429',hair:'#111111',shirt:'#5b4b8a',pants:'#30343c',big:1,x:108,y:46,say:['*whispers* I do not snore.','*whispers* You gonna eat that?']},
+ prof:{n:'The Professor',skin:'#efcaa5',hair:'#70462a',shirt:'#c9c2a8',pants:'#5c4b3c',x:70,y:46,say:['*whispers* Technically, whispering is not talking.','*whispers* My case is different. They laughed for a full minute.']},
+ newman:{n:'The New Man',skin:'#d3a27a',hair:'#3a2a20',shirt:'#777777',pants:'#444444',x:36,y:214,hide:1,say:['*whispers* Is it always this loud?','*whispers* I am only staying till Friday.']},
+ laundry:{n:'Laundryman',skin:'#7d4e33',hair:'#1a1411',shirt:'#f0f0ea',pants:'#3f8ea0',x:104,y:250,say:['Best job in the house. Three men want me gone.','30-day men, bag it and tag it. Three-quarter men, cash.','I know things about this house. I have seen the sheets.']},
+ three:{n:'Three-Quarter Guy',skin:'#c98f62',hair:'#4a2f1c',shirt:'#e07b39',pants:'#33506b',x:160,y:260,say:['I got a JOB now. I clean the bathroom AND I got a job.','An hour a day I read to a 30-day man. He was asleep for 58 minutes.','Porch is swept. Do not walk on my porch.']},
+ ray:{n:'Motorcycle Ray',skin:'#d49a72',hair:'#b5b5b5',shirt:'#1d1d1d',pants:'#2b3a55',beard:1,big:1,x:80,y:258,hide:1,say:['Thirty-one years sober and I still do not like anybody.']},
+ barb:{n:'Big Book Barbara',skin:'#f0c9a8',hair:'#e8573f',shirt:'#7a3f8f',pants:'#2d2d44',x:86,y:258,hide:1,say:['Page 417, baby. Page four-seventeen.']},
+ carl:{n:'Crying Carl',skin:'#8a5a3c',hair:'#20140e',shirt:'#6fa8c9',pants:'#4a4a4a',x:74,y:258,hide:1,say:['*already crying* I am just so grateful for folding chairs.']},
+ director:{n:'The Director',skin:'#e0b48c',hair:'#6e6e6e',shirt:'#24476b',pants:'#1e2730',tie:1,x:80,y:258,hide:1},
+ show:{n:'The Showman',skin:'#e8bd98',hair:'#cfcfcf',shirt:'#6b2f7a',pants:'#1e1e28',scarf:1,x:80,y:258,hide:1},
+ hub:{n:'The Ghost of Hub Carroll',skin:'#d8f3f0',hair:'#f2ffff',shirt:'#b5dfe0',pants:'#8fc6cb',hat:'fedora',ghost:1,x:76,y:60,hide:1},
+ disease:{n:'Your Disease',skin:'#9bb0a0',hair:'#161616',shirt:'#151515',pants:'#151515',shades:1,x:80,y:258,hide:1}
+};
+const SAY=[
+ {d:1,k:'back',n:'Keep Coming Back',e:'If you leave, you return to the couch stronger.'},
+ {d:2,k:'day',n:'One Day at a Time',e:'Extra resentment melts away every night.'},
+ {d:3,k:'easy',n:'Easy Does It',e:'Mini-games run slower.'},
+ {d:5,k:'cotton',n:'Cotton Out of Your Ears',e:'Meetings do you more good.'},
+ {d:7,k:'tape',n:'Play the Tape Forward',e:'See where a choice leads before you make it.'},
+ {d:9,k:'halt',n:'HALT',e:'Hungry, angry, lonely, tired: your weakest need gets a lift each morning.'},
+ {d:11,k:'first',n:'First Things First',e:'You make your bed. Trust rises each morning.'},
+ {d:14,k:'let',n:'Let Go',e:'Once a day, drop 25 resentment. Use it from Sayings.'},
+ {d:17,k:'prog',n:'Progress, Not Perfection',e:'A botched chore no longer costs you.'},
+ {d:20,k:'work',n:'It Works If You Work It',e:'Chores pay half again as much.'},
+ {d:24,k:'pass',n:'This Too Shall Pass',e:'Riding the wood barely bothers you.'}];
+const LINES=['I came for my drinking and I stayed for my thinking.','My best thinking got me on that couch.','I was sick and tired of being sick and tired.','One is too many and a thousand is never enough.','If nothing changes, nothing changes.','You are only as sick as your secrets.','Meeting makers make it.','Resentment is me drinking poison and waiting on you to die.','I had a drinking problem. Turns out it was a me problem.','It is an inside job.','Fake it till you make it. I faked it for a month and look.','Do the next right thing. If you do not know it, wash something.','Denial is not a river in Egypt. It was my home address.','Nothing is so bad a drink will not make it worse.','Time takes time.','Get a sponsor. Not a buddy. A sponsor.','Expectations are resentments under construction.','I got an attitude of gratitude and a top bunk.','God, grant me the serenity to not strangle my bunkmate.','You cannot save your face and your behind at the same time.','Half measures got me half a sandwich and no bed.','Poor me, poor me, pour me a drink.','Wherever you go, there you are.','Stick with the winners. Sit up front.'];
+const READ=['Slow down, new man','We heard you mumble','Louder for the back row','Nobody skips the commas','Rarely has a man read this fast','Rigorous, now. Rigorous','Breathe. It is only words','Say it like you mean it','Good. You are nearly there'];
+const CALLS=['"Hi, do you have a bed?"','"I can see an empty bed through your window."','"My mama said to call."','"I am asking for a friend. The friend is me."','"What if I bring donuts?"','"How about tomorrow?"','"I only need HALF a bed."','"This is the governor."','"I am standing on your porch right now."','"Is this the pizza place?"','"When are you NOT full?"'];
+const WRONG=['Sure, come on down!','Let me check for you.','Maybe tomorrow?','How soon can you be here?','I got a top bunk open.','Hold, please.'];
+const FOOD=[['Gallon of milk',0,'#f4f7fa'],['Case of green beans',1,'#4f9a48'],['Glazed donuts',2,'#dfa04b'],['Twelve dozen eggs',0,'#f3dfc0'],['Fifty pounds of rice',1,'#efe9d2'],['Blueberry muffins',2,'#6b62b8'],['Mystery brisket',0,'#8a3f2c'],['Dented can of yams',1,'#d9772f'],['Sheet cake that says "Happy Retirement Linda"',2,'#f2a3bd'],['A cooler of catfish',0,'#7da2ad'],['Pinto beans, so many',1,'#a5694a'],['Day-old cinnamon rolls',2,'#c48449']];
+const SHARES=[
+ {q:'They call on you. What do you say?',o:[['"I am fine."',{h:-5,r:4},'The whole room says "mm-hmm" at once.'],['"I am not fine."',{h:9,s:4},'Somebody in the back yells "FINALLY."'],['"I will just listen today."',{s:4},'"Good," says the Old-Timer. "Try it again tomorrow."']]},
+ {q:'A man shares for 22 minutes about his truck.',o:[['Find the lesson in it',{s:7,r:-4},'It was never about the truck.'],['Sigh loudly',{t:-6,r:5},'The House Manager saw that. He sees sighs.']]},
+ {q:'Somebody tells your exact story, only with a boat.',o:[['Tell him after the meeting',{h:7,s:5},'You talk for an hour. Identify, do not compare.'],['Decide you are different',{r:6,h:-4},'Terminally unique, they call that.']]},
+ {q:'The topic is gratitude. You have slept four hours.',o:[['"I am grateful for a bed."',{s:8},'Tiny claps. Alone. For a while.'],['"I am grateful this ends at eight."',{h:5,s:2},'Big laugh. Honest is honest.']]},
+ {q:'The topic is powerlessness.',o:[['Admit you could not stop',{h:10,r:-3},'"We knew," says the entire room.'],['Explain your system',{h:-6},'"How did that system work out?" asks everybody.']]}];
+const EV=[
+ {w:'tiny',q:'Tiny snored all night like a boat engine. The dorm has formed a committee.',o:[['Offer him your extra pillow',{s:5,t:6,r:-4},'He now snores on two pillows. In stereo.'],['Hold an emergency house vote',{r:9,t:-4},'Now everybody is mad and Tiny still snores.']]},
+ {w:'sweet',q:'"There were twelve donuts. There are now eleven. You got powdered sugar on your shirt."',o:[['"It was me."',{h:12,t:4},'"Rigorous honesty," he whispers. He gives you a muffin.'],['"What donut?"',{h:-10,t:-6,r:4},'The sugar falls off your shirt while you say it.']]},
+ {w:'house',q:'"Pack your bags. You are out." He gives no reason. There may not be one.',o:[['"Yes sir."',{t:10,s:5},'He stares for a long time. "...Sit down. Wanted to see what you would do."'],['"For WHAT?"',{t:-32,r:14},'"For that." He has sole authority, and he enjoys being asked.']]},
+ {w:'old',q:'"You got a sponsor yet?"',o:[['Ask him, right now',{h:8,s:8},'"Took you long enough. Call me every day. Dishes first."'],['"I am looking into it."',{h:-4,r:3},'"Mm-hmm. How is the looking?"']]},
+ {w:'kitchen',q:'"Dish man is sick. That mountain is yours if you want it."',o:[['Take the mountain',{t:9,b:3,s:4},'At the bottom of the sink you find a fork from 1986.'],['Point at the Professor',{t:-7,r:3},'The Professor quotes something. You both end up washing.']]},
+ {w:'prof',q:'"I have found a loophole in the program."',o:[['"Tell it to your sponsor."',{s:6,h:4},'He does. There was no loophole.'],['"...Go on."',{h:-6,r:6},'It is the same loophole you found in March.']]},
+ {w:'phone',q:'"Your sister called. I told her we are full. Then I figured out who she was. You want the phone?"',o:[['Call her and just listen',{h:8,s:6,r:-5},'She talks for 40 minutes about her cat. You survive.'],['Call and ask for money',{h:-9,r:7},'Click.'],['Not ready yet',{s:3,h:3},'"No shame. Phone ain\'t going nowhere."']]},
+ {w:'tiny',q:'*whispers* "I am about to get my 30 days and I am scared to death. Do not tell nobody."',o:[['Sit with him awhile',{s:8,t:5},'He eats your muffin while you do it.'],['Tell everybody',{t:-12,h:-3},'What you hear here, let it stay here.']]},
+ {w:'tiny',q:'Someone took your spot on the bench. YOUR spot.',o:[['Sit somewhere else',{s:7,r:-6},'Turns out there are other spots.'],['Discuss it, with volume',{r:11,t:-8},'The House Manager enjoys the show.']]},
+ {w:'sweet',q:'"Cake day. Some church lady made four. I need a man I can trust."',o:[['Guard the cake',{t:9,h:4},'Zero losses. Your finest hour.'],['Guard it with a fork',{b:3,h:-7,t:-5},'The evidence is on your face again.']]},
+ {w:'house',q:'"Who left the mop bucket out?" Silence. It was you.',o:[['"That was me, sir."',{h:12,t:7},'"Hm." From him, that is a parade.'],['Study the ceiling',{h:-9,r:5},'He studies you studying it.']]},
+ {w:'old',q:'"Write down everybody you are mad at."',o:[['Fill four pages',{h:10,r:-14},'"Now put your part in it." Oh no.'],['Hand in a blank sheet',{h:-8,r:5},'"Start with the man who made you do this."']]}];
+EV.push(
+ {w:'thirty',q:'Meds line. "Name?" He has known you for days. "NAME?" His clipboard is upside down.',o:[['Turn the clipboard over',{t:8,s:3},'"...Do not tell anybody about this."'],['Give a fake name',{h:-8,r:3},'"There is no Batman on this list. Sit down, Batman."']]},
+ {w:'three',q:'"I got to read to a 30-day man for an hour a day. You are my hour. Get comfortable. Not THAT comfortable."',o:[['Follow along in your book',{s:8,h:4},'He does all the voices. There are not supposed to be voices.'],['Rest your eyes a minute',{b:4,t:-7},'He reads louder. Then he reads into your ear.']]},
+ {w:'show',q:'The Showman bursts in wearing a scarf. "Gentlemen! This toilet is not broken. This toilet is in its SECOND ACT."',o:[['Hold the flashlight',{t:8,s:4},'"Magnificent. You have presence. Hold it LEFT."'],['Applaud',{s:7,r:-6},'He bows. The toilet overflows on cue.']]},
+ {w:'laundry',q:'"I am up for replacement. You want this job? Everybody wants this job. Three-quarter men pay CASH."',o:[['Apply properly',{h:6,t:6},'The waiting list is eleven men long. One of them is the Old-Timer.'],['Start a rumor about his folding',{h:-9,r:6,t:-5},'Your sheets come back damp for a week.']]},
+ {w:'director',q:'The Director walks through. He can approve or veto anything, any time. He looks at your sandwich.',o:[['"Is this approved, sir?"',{t:10,s:3},'A long pause. "Approved." You have never tasted a better sandwich.'],['Take a bite while he is looking',{t:-9,r:-3},'"Vetoed." He takes the sandwich.']]});
+const STEPS=[null,
+ ['Step One. Your sponsor asks if you can manage your own life.','"I slept behind a Whataburger."','"I will put that down as a no."'],
+ ['Step Two. He asks if you could believe something out there is smarter than you.','"The coffee pot, maybe."','"It is a start. Men have started with less."'],
+ ['Step Three. He says to turn it over and quit driving.','"Can I give directions?"','"No."'],
+ ['Step Four. A list of everybody you resent, and your part in it.','Ask for more paper','You ask for more paper four times. You resent the paper.'],
+ ['Step Five. You read him the whole list. Out loud.','Read all of it, even THAT','He yawns. "That is it? I did worse than that at a WEDDING."']];
+const TEXTS=['Mom: are you eating','Bank: Your balance is $3.12','Bank: Your balance is -$31.88','Unknown: u up?','Ex: I am keeping the truck','Ex: And the dog','Dave: bro where are you, party at my place','Dave: bro who is calling the cops','Dave: bro','Mom: are they feeding you','Landlord: call me','Landlord: CALL ME','Your boss: do not come in Monday','Your boss: or Tuesday','Low battery: 4%'];
+const VISIT=[['ray','"Hey. New guy. You like motorcycles?" It is two minutes to the meeting. No talking.'],['barb','"Honey, what page are you on? What PAGE?" It is two minutes to the meeting. No talking.'],['carl','"I just... folding chairs, man..." He is weeping on your shoulder. No talking.']];
+const TEMPT=[
+ ['"Psst. I been out in the parking lot doing push-ups. You feel great! You are cured! Let us celebrate."',"He is doing them again. You can hear him counting."],
+ ['"Just one. We never tried it with JUST one."',"You tried it with just one about four thousand times."],
+ ['"These people do not understand you. I do. I always did."',"Funny. He never once came to visit."],
+ ['"You are nearly done. You can handle it on your own now."',"The most dangerous sentence in the building."]];
+
+/* ---------- state ---------- */
+const FRESH=()=>({v:1,day:0,slot:0,st:{s:15,h:20,b:10,t:32,r:35},say:[],tries:0,chair:0,letDay:0,done:0,step:0,spon:0,lost:0,veto:0,book:1});
+let S=FRESH(),run=0,live=false,mute=false;
+const KEY='wheelhouse-save-2';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const has=k=>S.say.includes(k);
+const NAMES={s:'Serenity',h:'Honesty',b:'Body',t:'Trust',r:'Resentment'};
+function hud(){
+ $('stats').innerHTML=Object.keys(NAMES).map(k=>`<div class="${k}"><span>${k=='r'?'Resent':NAMES[k]}</span><i><b style="width:${S.st[k]}%"></b></i></div>`).join('');
+ $('stats').style.visibility=live?'visible':'hidden';
+ $('when').textContent=!live?'The Wheelhouse':S.day?`Day ${S.day}, ${CLOCK[S.slot]||'late'}`:'The couch';
+}
+const CLOCK=['7 am','10 am','1 pm','4 pm','7 pm','10 pm'];
+function gain(e,m=1){for(const k in e)S.st[k]=clamp(S.st[k]+Math.round(e[k]*(e[k]>0&&k!='r'?m:1)));hud()}
+const fx=e=>Object.keys(e).map(k=>`${NAMES[k]} ${e[k]>0?'+':'−'}${Math.abs(e[k])}`).join(', ');
+
+/* ---------- sound ---------- */
+let ac;const beep=(f=440,d=.07,type='square')=>{if(mute)return;try{ac??=new AudioContext;const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.value=.035;v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
+const tune=a=>a.forEach((f,i)=>setTimeout(()=>beep(f,.16),i*110));
+
+/* ---------- map ---------- */
+const BX=[6,26,46,90,110,130],bunks=[14,50].flatMap(y=>BX.map(x=>[x,y]));
+const seats=[...Array(9)].map((_,i)=>i<5?[22+i*26,126]:[35+(i-5)*26,154]);
+const walls=[[150,0,4,84],[0,80,62,4],[88,80,96,4],[208,80,32,4],[0,174,98,4],[132,174,108,4]];
+const solid=[...walls,...bunks.map(([x,y])=>[x,y,16,26]),[0,0,240,12],[156,12,84,20],[222,32,18,24],[158,104,72,12],[158,140,72,12],[56,92,20,10],[14,190,46,16],[146,208,34,12],[190,196,44,14],[190,240,34,14],[110,246,34,18],[0,268,240,4]];
+const GW=30,GH=34,open=[];
+for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const X=x*8+4,Y=y*8+4;open[y*GW+x]=X>3&&X<W-3&&!solid.some(([a,b,w,h])=>X>=a-1&&X<=a+w+1&&Y>=b&&Y<=b+h+1)}
+function near(x,y){let b=0,bd=1e9;for(let i=0;i<open.length;i++)if(open[i]){const d=(i%GW*8+4-x)**2+((i/GW|0)*8+4-y)**2;if(d<bd){bd=d;b=i}}return b}
+function path(x0,y0,x1,y1){const s=near(x0,y0),e=near(x1,y1),prev=new Map([[s,-1]]),q=[s];
+ for(let n=0;n<q.length;n++){const c=q[n];if(c==e)break;const cx=c%GW;for(const d of [1,-1,GW,-GW]){const k=c+d;if(k<0||k>=open.length||!open[k]||prev.has(k)||(d==1&&cx==GW-1)||(d==-1&&cx==0))continue;prev.set(k,c);q.push(k)}}
+ const out=[];if(!prev.has(e))return out;for(let c=e;c!=-1;c=prev.get(c))out.unshift([c%GW*8+4,(c/GW|0)*8+4]);out.shift();return out}
+const SPOT={couch:[36,214],coffee:[160,230],phone:[160,230],kitchen:[196,44],bunk:[76,44],table:[194,126],house:[180,260],front:[80,258]};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const man={};for(const k in CAST)man[k]={k,...CAST[k],way:[],f:0,sit:0};
+function send(m,x,y,then){m.sit=0;m.way=path(m.x,m.y,x,y);m.then=()=>{if(then){m.x=x;m.y=y;then()}}}
+function gather(on){const ks=['thirty','phone','kitchen','sweet','old','tiny','prof'];
+ let list=[...Array(9).keys()].filter(i=>i!=S.chair);
+ if(S.chair>0&&!man.newman.hide){list=list.filter(i=>i);if(on)send(man.newman,...seats[0],()=>man.newman.sit=1)}
+ ks.forEach((k,i)=>on?send(man[k],...seats[list[i]],()=>man[k].sit=1):send(man[k],CAST[k].x,CAST[k].y));
+ if(on){[['ray',166,124],['barb',200,124],['carl',184,162]].forEach(([k,x,y])=>{const m=man[k];if(m.hide){m.hide=0;m.x=80;m.y=258}send(m,x,y)})}else for(const k of['ray','barb','carl'])send(man[k],80,258,()=>man[k].hide=1);
+ on?send(man.house,66,112):send(man.house,CAST.house.x,CAST.house.y);
+ if(!on&&!man.newman.hide)send(man.newman,100,232)}
+function tables(){['thirty','phone','kitchen','sweet','old','tiny','prof'].forEach((k,i)=>send(man[k],166+(i%4)*18,i<4?124:162));send(man.house,146,122)}
+
+/* ---------- art ---------- */
+const R=(c,x,y,w,h,q=g)=>{q.fillStyle=c;q.fillRect(x|0,y|0,w,h)};
+const bg=document.createElement('canvas');bg.width=W*SC;bg.height=H*SC;
+const buf=document.createElement('canvas');buf.width=W*SC;buf.height=H*SC;
+function wheel(q,x,y,r,c){q.strokeStyle=c;q.lineWidth=r/5;q.beginPath();q.arc(x,y,r*.68,0,7);q.stroke();q.lineWidth=r/7;for(let i=0;i<8;i++){const a=i*Math.PI/4;q.beginPath();q.moveTo(x,y);q.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);q.stroke()}q.fillStyle=c;q.beginPath();q.arc(x,y,r*.22,0,7);q.fill()}
+function house(){const q=bg.getContext('2d');q.setTransform(SC,0,0,SC,0,0);const r=(c,x,y,w,h)=>R(c,x,y,w,h,q);
+ r('#c9b58f',0,0,W,H);
+ for(let y=0;y<84;y+=8)for(let x=0;x<150;x+=8)r((x+y)/8%2?'#6f98a0':'#7aa4ab',x,y,8,8);
+ for(let y=0;y<84;y+=8)for(let x=152;x<W;x+=8)r((x+y)/8%2?'#e6e2d4':'#c5cfca',x,y,8,8);
+ for(let y=84;y<176;y+=6){r('#a9784a',0,y,W,6);r('#946639',0,y+5,W,1);for(let x=(y/6%2)*20;x<W;x+=40)r('#946639',x,y,1,6)}
+ for(let y=178;y<H;y+=8)for(let x=0;x<W;x+=8)r((x+y)/8%2?'#c7a27c':'#d2af88',x,y,8,8);
+ r('#e9dfc3',0,0,W,12);r('#b04a35',0,9,W,3);
+ [20,70,115,190].forEach(x=>{r('#5b6b70',x,1,20,8);r('#a8dbe6',x+1,2,8,6);r('#a8dbe6',x+11,2,8,6)});
+ walls.forEach(([x,y,w,h])=>{if(w>h){r('#f0e6cb',x,y-4,w,5);r('#d8c9a4',x,y+1,w,6);r('#b04a35',x,y+6,w,2)}else r('#f0e6cb',x,y,w,h)});
+ const cl=['#b04a35','#3f6fa0','#5d7a4a','#7a5a96'];
+ bunks.forEach(([x,y],i)=>{r('#0003',x+2,y+3,16,26);r('#4b2f1f',x,y,16,26);r(cl[i%4],x+1,y+9,14,15);r('#ffffff33',x+1,y+9,14,2);r('#f7f4e8',x+3,y+2,10,6);r('#6d4730',x,y+24,16,3)});
+ r('#8b9aa0',156,12,84,16);r('#eef2f2',156,12,84,5);r('#5f6d72',156,28,84,4);r('#2b2f33',164,13,22,12);[168,178].forEach(x=>{r('#ee6b4d',x,15,4,3);r('#6b7378',x,20,4,3)});r('#5aa6c4',198,14,16,9);r('#dfe7ea',222,30,18,26);r('#9aa8ad',222,42,18,1);r('#5f6d72',225,34,1,6);r('#5f6d72',225,45,1,8);
+ r('#7a4c2a',56,92,20,10);r('#9b6538',56,90,20,5);
+ wheel(q,130,97,9,'#6b3f22');
+ seats.forEach(([x,y],i)=>{const c=i?'#6f7f86':'#2fae57',d=i?'#4c5a60':'#1a7539';r('#0003',x-6,y+3,14,4);r(d,x-7,y-12,14,12);r(c,x-6,y-11,12,8);r(c,x-7,y-2,14,5);r(d,x-6,y+3,2,4);r(d,x+4,y+3,2,4)});
+ [104,140].forEach(y=>{r('#0003',160,y+4,72,12);r('#5e3a1f',158,y+8,72,5);r('#8a5630',158,y,72,9);r('#a86c3e',158,y,72,2);for(let i=0;i<4;i++){r('#23406b',164+i*17,y+2,10,6);r('#f6f0d8',165+i*17,y+3,8,4)}r('#6f4526',160,y+18,68,3)});
+ r('#0003',16,194,46,16);r('#7b4a5c',14,186,46,12);r('#94596e',17,190,19,10);r('#94596e',38,190,19,10);r('#5f3746',14,198,46,8);r('#7b4a5c',11,190,5,16);r('#7b4a5c',58,190,5,16);r('#c9b58f',24,191,6,4);
+ r('#0003',148,212,34,12);r('#6d4730',146,206,34,14);r('#8f6242',146,206,34,5);r('#222',150,203,9,6);r('#ddd',152,204,4,2);r('#333c40',166,197,10,12);r('#ee6b4d',168,199,2,2);r('#a8dbe6',168,203,6,4);
+ r('#0003',192,200,44,14);r('#f7f4e8',190,194,44,10);r('#d9d2ba',190,204,44,7);for(let i=0;i<5;i++){r(i<3?'#dfa04b':'#6b62b8',193+i*8,195,6,5);r(i<3?'#7b4320':'#c9a56c',195+i*8,196,2,2)}
+ r('#4b2f1f',190,238,34,16);r('#6d4730',190,238,34,5);r('#f6f0d8',196,239,8,4);r('#c33',212,237,5,4);
+ r('#4b2f1f',72,178,20,3);r('#f6f0d8',74,181,18,14);for(let i=0;i<4;i++)r('#7b8a8d',76,183+i*3,12,1);
+ r('#3d6f78',66,264,30,8);r('#b04a35',70,258,22,7);
+ [110,128].forEach(x=>{r('#0003',x+2,248,16,18);r('#e8edee',x,244,16,20);r('#9aa8ad',x,244,16,4);r('#37545c',x+3,251,10,10);r('#7fd3d6',x+5,253,6,6)});
+ q.fillStyle='#4a3a2a';q.font='8px "Pixelify Sans",monospace';q.textAlign='center';[['Dorm',76,72],['Kitchen',196,78],['Phone',163,232],['Sweets',212,190],['Office',207,266],['Laundry',127,240]].forEach(a=>q.fillText(...a));
+}
+function guy(m,q=g){if(m.ghost){q.globalAlpha=.7}const x=m.x|0,y=m.y|0,st=m.way.length&&m.f*8%2<1,s=m.sit?3:0,w=m.big?2:0;
+ R('#0004',x-6-w,y-1,12+2*w,3,q);
+ if(!s){R(m.pants,x-4,y-6,3,st?4:6,q);R(m.pants,x+1,y-6,3,st?6:5,q);R('#1b1b1b',x-4,y-(st?3:1),3,2,q);R('#1b1b1b',x+1,y-1,3,2,q)}else R(m.pants,x-4,y-5,9,5,q);
+ const u=y-s*-1;
+ R(m.shirt,x-5-w,u-14,10+2*w,9,q);R('#0002',x+2+w,u-14,3,9,q);R(m.skin,x-6-w,u-12,2,6,q);R(m.skin,x+4+w,u-12,2,6,q);
+ if(m.tie)R('#c33',x-1,u-14,2,7,q);if(m.scarf){R('#ffcf4a',x-5,u-15,10,3,q);R('#ffcf4a',x+1,u-13,3,8,q)}if(m.clip){R('#8a5630',x-9,u-11,7,9,q);R('#fff',x-8,u-9,5,6,q);R('#999',x-7,u-12,3,2,q)}if(m.k=='you'&&S.book&&S.day&&!m.nobook){R('#23406b',x+3,u-10,6,7,q);R('#f6f0d8',x+8,u-9,1,5,q)}R(m.skin,x-4,u-22,8,8,q);R(m.hair,x-4,u-23,8,3,q);R(m.hair,x-5,u-22,1,4,q);R(m.hair,x+4,u-22,1,4,q);
+ if(m.shades)R('#000',x-4,u-19,8,2,q);else{R('#1b1b1b',x-2,u-18,1,2,q);R('#1b1b1b',x+2,u-18,1,2,q)}
+ if(m.beard)R(m.hair,x-4,u-16,8,3,q);
+ if(m.hat=='chef'){R('#fff',x-5,u-28,10,5,q);R('#dde',x-4,u-24,8,2,q)}if(m.hat=='cap'){R('#1f3d5c',x-4,u-25,8,3,q);R('#152a40',x-4,u-22,10,1,q)}if(m.hat=='fedora'){R('#8fc6cb',x-6,u-23,12,2,q);R('#a9dcdf',x-4,u-27,8,4,q)}q.globalAlpha=1}
+function face(k){const q=$('face').getContext('2d');q.setTransform(4,0,0,4,0,0);R(k=='disease'?'#54343c':'#8fc4c1',0,0,16,16,q);const m=man[k]||man.old;guy({...m,x:8,y:27,way:[],sit:0,f:0},q)}
+function title(t){
+ const sky=g.createLinearGradient(0,0,0,170);sky.addColorStop(0,'#274e78');sky.addColorStop(.55,'#d9736a');sky.addColorStop(1,'#ffc27a');g.fillStyle=sky;g.fillRect(0,0,W,H);
+ R('#ffe7ad',204,32,20,20);R('#ffe7ad',200,36,28,12);
+ [[8,86],[22,70],[34,98],[58,78],[214,74],[228,94],[150,92]].forEach(([x,y],i)=>{R('#7c4a63',x,y,6,100);R('#7c4a63',x-3,y+20,12,3);if(i%2)R('#ffd98a',x+1,y-5-(calm?0:Math.sin(t*5+i)*1.5),4,6);R('#ffd98a',x+2,y+30,1,1)});
+ R('#693d58',44,124,60,46);R('#693d58',190,130,40,40);
+ R('#3c5a44',0,166,W,20);
+ R('#0003',14,204,220,8);R('#d8cfb4',14,142,212,62);for(let x=18;x<226;x+=6)R('#c3b897',x,142,1,40);
+ R('#a34431',14,182,212,22);for(let y=182;y<204;y+=5)for(let x=14+(y%2)*5;x<226;x+=10){R('#7f3224',x,y,1,5);R('#7f3224',14,y,212,1)}
+ R('#d8cfb4',14,112,212,32);for(let x=18;x<226;x+=6)R('#c3b897',x,112,1,32);[28,58,164,194].forEach(x=>{R('#4b3a2c',x,117,20,18);R('#a8dbe6',x+2,119,16,14);R('#4b3a2c',x+9,119,2,14)});
+ g.fillStyle='#37545c';g.beginPath();g.moveTo(6,113);g.lineTo(28,92);g.lineTo(212,92);g.lineTo(234,113);g.fill();R('#253d44',6,111,228,4);for(let x=34;x<212;x+=10)R('#2f4a51',x,93,1,18);R('#253d44',14,142,212,3);
+ [28,58,164,194].forEach(x=>{R('#4b3a2c',x,152,20,22);R('#ffdf8f',x+2,154,16,18);R('#4b3a2c',x+9,154,2,18);R('#4b3a2c',x+2,162,16,1)});
+ R('#eee2c0',94,136,52,68);g.fillStyle='#2c464d';g.beginPath();g.moveTo(88,138);g.lineTo(120,112);g.lineTo(152,138);g.fill();
+ R('#3b2a20',108,162,24,42);R('#7a4c2a',110,164,20,40);R('#ffdf8f',113,168,14,12);R('#e9b33f',126,186,2,3);wheel(g,120,149,10,'#7a3a22');
+ R('#586066',0,206,W,66);R('#a7a48f',96,204,48,68);R('#c0bda6',98,204,44,68);for(let y=214;y<H;y+=14)R('#8f8c78',96,y,48,1);R('#e8d36a',8,238,34,3);R('#e8d36a',58,238,30,3);R('#e8d36a',156,238,34,3);R('#e8d36a',206,238,28,3);
+ man.you.way=[];guy({...man.you,x:120,y:246});R('#5f6f4a',128,232,7,12);
+ g.textAlign='center';g.font='700 34px "Pixelify Sans",monospace';g.fillStyle='#1c2f3d';g.fillText('The',121,34);g.fillText('Wheelhouse',121,64);g.fillStyle='#fff1c9';g.fillText('The',120,32);g.fillText('Wheelhouse',120,62);text('The last house on the block',120,82,12);
+}
+/* ---------- loop ---------- */
+let mode='title',mini=null,goal=null,last=0,T=0;
+const keys={};
+function stepMan(m,dt){if(!m.way.length)return;m.f+=dt;let mv=(m.k=='you'?92:64)*dt;while(mv>0&&m.way.length){const [x,y]=m.way[0],dx=x-m.x,dy=y-m.y,d=Math.hypot(dx,dy);if(d<=mv){m.x=x;m.y=y;m.way.shift();mv-=d}else{m.x+=dx/d*mv;m.y+=dy/d*mv;mv=0}}
+ if(!m.way.length){const f=m.then;m.then=null;f?.()}}
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;
+ g.setTransform(SC,0,0,SC,0,0);g.imageSmoothingEnabled=false;
+ if(mode=='title')title(T);
+ else if(mini){mini.tick?.(dt);if(mini)mini.draw()}
+ else{
+  const y=man.you,ax=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),ay=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+  if((ax||ay)&&goal){y.way=[];y.then=null;y.sit=0;y.f+=dt;const ok=(a,b)=>open[(b/8|0)*GW+(a/8|0)],nx=y.x+ax*80*dt,ny=y.y+ay*80*dt;if(!ok(y.x,y.y)){const c=near(y.x,y.y);y.x=c%GW*8+4;y.y=(c/GW|0)*8+4}else{if(ok(nx,y.y))y.x=nx;if(ok(y.x,ny))y.y=ny}}
+  for(const k in man)stepMan(man[k],dt);
+  g.drawImage(bg,0,0,W,H);
+  Object.values(man).filter(m=>!m.hide).sort((a,b)=>a.y-b.y).forEach(m=>guy(m));
+  if(goal){const b=calm?0:Math.sin(T*6)*2,[x,yy]=goal.at;g.fillStyle='#1b2426';g.beginPath();g.moveTo(x-7,yy-38+b);g.lineTo(x+7,yy-38+b);g.lineTo(x,yy-27+b);g.fill();g.fillStyle='#43c267';g.beginPath();g.moveTo(x-5,yy-37+b);g.lineTo(x+5,yy-37+b);g.lineTo(x,yy-29+b);g.fill();
+   if(Math.hypot(y.x-x,y.y-yy)<13&&!y.way.length){const d=goal.done;goal=null;d()}}
+  if(S.slot>=4){R('#0f205055',0,0,W,H)}else if(S.slot==0){R('#ff9a4a18',0,0,W,H)}
+  const fog=S.day<5?(5-S.day)/5:0;
+  if(fog){const b=buf.getContext('2d');b.drawImage(cv,0,0);for(let i=0;i<H;i+=4){const o=Math.sin((calm?0:T*1.6)+i/18)*4*fog;g.drawImage(buf,0,i*SC,W*SC,4*SC,o,i,W,4)}g.globalAlpha=.32*fog;g.drawImage(buf,5*fog,2,W,H);g.globalAlpha=1}
+ }
+ requestAnimationFrame(frame)}
+
+/* ---------- panel ---------- */
+function show(k,text,hint=''){$('who').textContent=(CAST[k]||{n:k}).n;$('txt').textContent=text;$('hint').textContent=hint;face(k)}
+function buttons(list,cls=''){const o=$('opts');o.className=cls;o.replaceChildren(...list.map(([l,f,c,sub])=>{const b=document.createElement('button');b.textContent=l;if(c)b.className=c;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=f;return b}))}
+const ask=(k,text,opts,hint)=>new Promise(res=>{const id=run;show(k,text,hint);buttons(opts.map((o,i)=>[o[0],()=>{if(id!=run)return;beep(520);$('opts').replaceChildren();res(i)},opts.length==1?'go':'',o[1]&&has('tape')?fx(o[1]):'']))});
+const say=(k,t,b='Next',h)=>ask(k,t,[[b]],h);
+const act=(k,text,label,at,extra)=>new Promise(done=>{const id=run;show(k,text,'Tap the house to walk. Tap a man to talk to him.');const go=()=>send(man.you,...at,()=>{});goal={at,done:()=>{if(id==run){beep(660);$('opts').replaceChildren();man.you.way=[];done()}}};buttons([[label,go,'go'],...(extra?[[extra[0],()=>{extra[1]();buttons([[label,go,'go']])}]]:[])])});
+async function choose(k,q,o){const i=await ask(k,q,o),[,e,r]=o[i];gain(e);await say(k,r,'Next',fx(e));return i}
+
+/* ---------- mini-games ---------- */
+const slow=()=>has('easy')?.72:1;
+const play=make=>new Promise(res=>{const id=run;mini=make(s=>{mini=null;$('opts').replaceChildren();if(id==run)res(clamp(s,0,1))})});
+const text=(s,x,y,z=14,c='#fff1c9')=>{g.fillStyle=c;g.font=`700 ${z}px "Pixelify Sans",monospace`;g.textAlign='center';g.fillText(String(s).replace(/f(?=[filt])/g,'f\u200c'),x,y)};
+const plain=(a='#1c4b51')=>{R(a,0,0,W,H)};
+const reading=n=>play(end=>{let p=0,i=0,hit=0,z=40+rnd(120),msg='',lines=shuffle(READ);
+ const tap=()=>{const x=20+(Math.sin(p)+1)*100;const ok=Math.abs(x-(z+16))<20;hit+=ok;msg=ok?'Clear!':'Mumbled';beep(ok?700:180);i++;z=30+rnd(140);if(i>=n)end(hit/n);else show('house',`"${lines[i%9]}."`,`Read when the marker crosses the green. ${hit} of ${n} lines clear.`)};
+ show('house',`"${lines[0]}."`,'Read when the marker crosses the green.');buttons([['Read the line',tap,'go']]);
+ return{tap,tick:dt=>p+=dt*2.1*slow(),draw(){plain('#8a5a35');for(let y=0;y<H;y+=12)R('#7a4d2c',0,y,W,1);text('How it works',120,28,20);
+  R('#1a7539',66,44,108,128);R('#2fae57',72,50,96,82);R('#2fae57',58,132,124,28);R('#1a7539',66,172,12,24);R('#1a7539',162,172,12,24);
+  g.save();g.translate(120,150);g.scale(3.2,3.2);guy({...man.you,x:0,y:6,way:[],sit:1});g.restore();R('#23406b',92,124,56,30);R('#f6f0d8',95,121,24,29);R('#f6f0d8',121,121,24,29);for(let k=0;k<6;k++){R('#9a9580',98,126+k*4,18,1);R('#9a9580',124,126+k*4,18,1)}
+  R('#1b2426',18,212,204,22);R('#43c267',z,214,32,18);R('#fff',18+(Math.sin(p)+1)*100,208,4,30);text(msg,120,258,14)}}});
+const coffee=()=>play(end=>{let cup=0,fill=0,pour=false,sc=0,msg='Fill to the line',wait=0;
+ const tap=()=>{if(wait)return;if(!pour){pour=true;buttons([['Stop pouring',tap,'go']]);return}stop()};
+ const stop=()=>{pour=false;const d=Math.abs(fill-.78),v=d<.05?1:d<.13?.6:0;sc+=v;msg=v==1?'Perfect cup':v?'Drinkable':fill>.9?'Overflow!':'That is a puddle';beep(v?600+v*200:160);wait=.9;buttons([])};
+ const first=()=>{show('phone','"Forty cups, black as my past. Do not spill it."','Tap to pour, tap again at the line. Three cups.');buttons([['Pour',tap,'go']])};first();
+ return{tap,tick(dt){if(pour){fill+=dt*.55*slow();if(fill>1.05)stop()}if(wait){wait-=dt;if(wait<=0){wait=0;fill=0;if(++cup>2)end(sc/3);else{msg='Fill to the line';first()}}}},draw(){plain('#335e62');text(`Cup ${Math.min(cup+1,3)} of 3`,120,28,20);R('#23292c',64,42,112,48);R('#454e52',64,42,112,10);R('#ee6b4d',160,60,6,6);R('#11171a',112,90,16,10);if(pour)R('#5a3018',117,100,6,132);R('#6d4730',0,236,W,36);R('#f7f4e8',74,126,92,112);R('#f7f4e8',166,150,22,8);R('#f7f4e8',180,150,8,48);R('#f7f4e8',166,192,22,8);R('#d7cfb8',80,132,80,100);const h=Math.min(1,fill)*100;R('#5a3018',80,232-h,80,h);if(h>4)R('#8b5530',80,232-h,80,3);R('#2fae57',74,152,92,4);text(msg,120,262,14)}}});
+const sorting=(src=FOOD,names=['Fridge','Pantry','Sweets'],who='kitchen',head='Donations are in',help='Put it away before it lands.')=>play(end=>{const it=shuffle(src).slice(0,9);let i=0,t=0,hit=0,msg='';
+ const next=()=>{t=0;if(i>=9)return end(hit/9);show(who,it[i][0],help);buttons(names.map((n,b)=>[n,()=>put(b)]),'three')};
+ const put=b=>{const ok=b==it[i][1];hit+=ok;msg=ok?'Put away':'Not there!';beep(ok?620:170);i++;next()};next();
+ return{tap(x){if(x!=null)put(x<80?0:x<160?1:2)},tick(dt){t+=dt*slow();if(t>4)put(-1)},draw(){plain('#d8d2bd');for(let y=0;y<200;y+=20)for(let x=0;x<W;x+=20)if((x+y)/20%2)R('#c9cfc6',x,y,20,20);text(head,120,28,20,'#1b2426');const y=44+t*32,c=(it[i]||it[8])[2];R('#0002',98,y+6,50,34);R('#a8794a',94,y,52,34);R('#c4925d',94,y,52,8);R(c,104,y-10,32,16);R('#ffffff55',104,y-10,32,4);R('#7d5632',116,y+8,8,26);
+  if(who=='laundry')[8,87,166].forEach((x,b)=>{R(['#6e8791','#4f9a48','#c9d6db'][b],x,204,66,50);R('#0002',x,204,66,6);for(let k=0;k<5;k++)R('#0002',x+7+k*12,214,4,34)});else{R('#dfe7ea',8,194,66,60);R('#9aa8ad',8,216,66,2);R('#7a4c2a',87,194,66,60);R('#c4925d',90,212,60,3);R('#c4925d',90,232,60,3);R('#f7f4e8',166,210,66,44);R('#dfa04b',174,202,12,9);R('#6b62b8',192,202,12,9);R('#dfa04b',210,202,12,9)}names.forEach((n,b)=>text(n,41+b*79,266,11,'#1b2426'));text(msg,120,186,13,'#8b2f1e')}}});
+const phones=()=>play(end=>{const c=shuffle(CALLS).slice(0,6);let i=0,t=0,hit=0,msg='';
+ const next=()=>{t=0;if(i>=6)return end(hit/6);show('phone',c[i],'You know what to say.');beep(900,.12);setTimeout(()=>beep(900,.12),160);buttons(shuffle([["We're full.",1],...shuffle(WRONG).slice(0,2).map(w=>[w,0])]).map(([l,v])=>[l,()=>ans(v)]))};
+ const ans=v=>{hit+=v;msg=v?"We're full.":'He is on his way over now...';beep(v?620:170);i++;next()};next();
+ return{tap(){},tick(dt){t+=dt*slow();if(t>6)ans(0)},draw(){plain('#2d5a66');text(`Call ${Math.min(i+1,6)} of 6`,120,28,20);const j=calm?0:Math.sin(T*50)*(T%1.2<.5?2:0);R('#0003',58,178,130,14);R('#a32d22',54,112,132,72);R('#c43a2c',54,112,132,12);R('#8a2119',38+j,72,164,18);R('#c43a2c',38+j,66,164,14);R('#c43a2c',34+j,76,38,30);R('#c43a2c',168+j,76,38,30);R('#f6f0d8',88,120,64,58);for(let k=0;k<9;k++)R('#4b2f1f',95+(k%3)*19,126+(k/3|0)*17,12,11);R('#12262b',30,212,180,10);R('#43c267',30,212,180*Math.max(0,1-t/6),10);text(msg,120,250,14)}}});
+const packing=()=>play(end=>{const K=['Shirts','Pants','Socks','Underwear'],pile=shuffle([...Array(7).fill(0),...Array(6).fill(1),...Array(8).fill(2),...Array(7).fill(3),4,4]);let bad=0,msg='';
+ const cnt=k=>pile.filter(v=>v==k).length;
+ const info=()=>show('house','"Five, five and five. Five shirts, five pants, five socks, five underwear. Lose the rest."',K.map((n,k)=>`${n} ${cnt(k)}`).join(' · ')+(cnt(4)?` · Contraband ${cnt(4)}`:''));
+ const toss=i=>{const k=pile[i];if(k==null||k<0)return;if(k<4&&cnt(k)<=5){bad++;msg='You need that one!';beep(170)}else{pile[i]=-1;msg=k==4?'Mouthwash? Nice try.':'Tossed';beep(500+rnd(200))}info();if(!cnt(4)&&[0,1,2,3].every(k=>cnt(k)==5))end(1-bad*.15)};
+ info();buttons([['Toss one extra for me',()=>toss(pile.findIndex(k=>k==4||(k>=0&&cnt(k)>5)))]]);
+ return{tap(x,y){if(x==null)return;const c=(x-9)/37|0,r=(y-38)/42|0;if(c>=0&&c<6&&r>=0&&r<5&&x>9&&y>38)toss(r*6+c)},draw(){plain('#6d4730');text('Tap the extras to toss them',120,24,15);pile.forEach((k,i)=>{const x=10+i%6*37,y=39+(i/6|0)*42;R('#5a3925',x,y,35,40);if(k==0){R('#4f8fb5',x+9,y+10,17,22);R('#4f8fb5',x+4,y+10,27,8);R('#3a7296',x+14,y+10,7,3)}if(k==1){R('#3d4c63',x+9,y+8,17,8);R('#3d4c63',x+9,y+16,7,18);R('#3d4c63',x+19,y+16,7,18)}if(k==2){R('#f3f3ee',x+13,y+7,9,18);R('#f3f3ee',x+13,y+24,15,8);R('#d9604a',x+13,y+9,9,2)}if(k==3){R('#e9b33f',x+7,y+12,21,8);R('#e9b33f',x+12,y+20,11,7);R('#fff1c9',x+7,y+12,21,2)}if(k==4){R('#3fc7b0',x+12,y+14,11,20);R('#eee',x+14,y+8,7,6);R('#fff',x+13,y+20,9,6)}});text(msg,120,264,13)}}});
+const wood=hours=>play(end=>{let lid=.1,t=0,nod=0,msg='';const D=15;
+ const tap=()=>{lid=Math.max(0,lid-.2);beep(300,.03)};
+ show('house','"First page. Table of contents. Word for word."','Keep tapping to hold your eyes open.');buttons([['Stay awake',tap,'go']]);
+ return{tap,tick(dt){t+=dt;lid+=dt*(.36+t*.02)*slow();if(lid>=1){nod++;lid=.35;msg='"WAKE UP!"';beep(120,.3)}if(t>D)end(1-nod*.34)},draw(){plain('#8a5630');for(let y=0;y<H;y+=22)R('#754626',0,y,W,2);R('#23406b',14,56,212,168);R('#f6f0d8',20,50,98,166);R('#fffbe9',122,50,98,166);R('#0002',112,50,16,166);const pg=t*9|0;for(let k=0;k<16;k++){R('#8f8a76',28,64+k*9,(k*37+pg*13)%30+48,2);R('#8f8a76',130,64+k*9,(k*29+pg*17)%30+48,2)}R('#d9a066',(t*60)%90+128,66+(t*60/90|0)%15*9,8,10);
+  text(`Hour ${Math.min(hours,1+(t/D*hours|0))}`,120,34,22);const h=lid*138;R('#1a1012',0,0,W,h);R('#1a1012',0,H-h,W,h);if(lid>.55)text('z z z',120,H/2,18,'#fff');text(msg,120,252,14)}}});
+
+const couchGame=()=>play(end=>{let t=0,phone=false,look=0,next=2.2,caught=0,read=0,rt=0,tx=0,msg='',flash=0;const D=24;
+ const btn=()=>buttons([[phone?'HIDE IT! Book up':'Sneak a look at your phone',tap,phone?'':'go']]);
+ const tap=()=>{phone=!phone;rt=0;beep(phone?760:300);if(phone&&look>.35)bust();btn()};
+ const bust=()=>{caught++;phone=false;flash=1;msg=pick(['"BOOK. OPEN."','"I SAW that."','"Doctor\'s Opinion! NOW!"']);beep(110,.35);show('thirty',msg,`Caught ${caught} of 3. Texts read: ${read}`);btn();if(caught>2)end(0)};
+ show('thirty','"You are on the couch. Book open to the Doctor\'s Opinion. At ALL times."','You still have your phone. Sneak looks when he turns away.');btn();
+ return{tap(){tap()},tick(dt){t+=dt;flash=Math.max(0,flash-dt*2);if(look){look+=dt;if(look>.45&&phone)bust();if(look>1.7){look=0;next=t+1.1+Math.random()*2.4}}else if(t>next){look=.01;beep(210,.05)}
+  if(phone){rt+=dt;if(rt>.75){rt=0;read++;show('you',TEXTS[tx++%TEXTS.length],`Texts read: ${read}. Caught ${caught} of 3.`);beep(1000,.05)}}if(t>D){S.texts=read;end(1)}},
+  draw(){plain('#c7a27c');for(let y=0;y<150;y+=14)R('#b89169',0,y,W,1);R('#f0e6cb',0,0,W,8);R('#b04a35',0,146,W,4);R('#a07850',0,150,W,122);
+   R('#1b2426',12,14,216,8);R('#43c267',12,14,216*Math.max(0,1-t/D),8);R('#6d4730',168,40,46,106);R('#8f6242',171,43,40,103);R('#e9b33f',175,96,4,6);
+   const wx=look?96:96+Math.sin(t*1.7)*34;g.save();g.translate(wx,148);g.scale(3.6,3.6);if(look)guy({...CAST.thirty,x:0,y:0,way:[],f:0});else{guy({...CAST.thirty,x:0,y:0,way:[1],f:t});R(CAST.thirty.hair,-4,-22,8,6)}g.restore();
+   if(look){text('!',wx,54,26,look>.45?'#c4281a':'#8b2f1e')}
+   R('#7b4a5c',0,206,W,66);R('#94596e',8,196,108,26);R('#94596e',124,196,108,26);R('#5f3746',0,250,W,22);
+   const by=phone?232:158;R('#23406b',62,by,116,74);R('#f6f0d8',67,by-5,52,72);R('#fffbe9',121,by-5,52,72);text("The Doctor's",93,by+9,8,'#1b2426');text('Opinion',93,by+18,8,'#1b2426');for(let k=0;k<6;k++){R('#a29c86',72,by+24+k*6,42,2);R('#a29c86',126,by+4+k*9,40,2)}R('#d9a066',50,by+22,18,26);R('#d9a066',172,by+22,18,26);
+   if(phone){R('#111',94,140,52,92);R('#bfe9ff',98,148,44,74);for(let k=0;k<4;k++)R(k%2?'#43c267':'#fff',102+k%2*10,153+k*17,26,12);R('#d9a066',84,196,14,30);R('#d9a066',142,196,14,30)}
+   const b=buf.getContext('2d');b.drawImage(cv,0,0);for(let i=0;i<H;i+=4)g.drawImage(buf,0,i*SC,W*SC,4*SC,Math.sin((calm?0:t*2)+i/16)*4,i,W,4);g.globalAlpha=.3;g.drawImage(buf,6,2,W,H);g.globalAlpha=1;if(flash){g.globalAlpha=flash*.5;R('#c4281a',0,0,W,H);g.globalAlpha=1}}}});
+const scrub=(who,line)=>play(end=>{let t=0,sp=[...Array(14)].map(()=>[24+rnd(190),60+rnd(170),3]),mx=120,my=150;const D=15;
+ const hit=i=>{if(i<0||!sp[i])return;sp[i][2]--;beep(260+rnd(120),.03);if(sp[i][2]<=0)sp.splice(i,1);show(who,line,`Spots left: ${sp.length}`);if(!sp.length)end(1)};
+ const at=(x,y)=>{mx=x;my=y;hit(sp.findIndex(([a,b])=>Math.hypot(a-x,b-y)<17))};
+ show(who,line,'Tap or rub the dirty spots before time runs out.');buttons([['Scrub',()=>{const s_=sp[0];if(s_){mx=s_[0];my=s_[1];hit(0)}},'go']]);
+ return{tap(x,y){x==null?hit(0):at(x,y)},move:at,tick(dt){t+=dt*slow();if(t>D)end((14-sp.length)/14)},draw(){for(let y=0;y<H;y+=24)for(let x=0;x<W;x+=24)R((x+y)/24%2?'#8fbcc0':'#dfe8e2',x,y,24,24);text('Chore time',120,28,20,'#1b2426');R('#1b2426',20,36,200,8);R('#43c267',20,36,200*Math.max(0,1-t/D),8);sp.forEach(([x,y,n])=>{g.globalAlpha=n/3;R('#6b4a2e',x-11,y-6,22,12);R('#6b4a2e',x-6,y-10,13,20);R('#4f3520',x-4,y-3,7,6);g.globalAlpha=1});R('#a86c3e',mx+3,my-70,5,62);R('#f6f0d8',mx-10,my-10,28,14);for(let k=0;k<5;k++)R('#d2c9a8',mx-10+k*6,my+2,3,5)}}});
+const LAUND=[['Bunk 4: grey socks, five',0,'#9aa3a8'],['Three-quarter guy: work shirt, $5 pinned on',1,'#e07b39'],['Top sheet, bottom bunk',2,'#f3f3ee'],['New man: everything he owns',0,'#6e6257'],['Three-quarter guy: "the good jeans", $3',1,'#33506b'],['Fitted sheet nobody can fold',2,'#dfe9f2'],['Tiny: five enormous shirts',0,'#5b4b8a'],['Three-quarter guy: interview tie, $2',1,'#b04a35'],['Pillowcase with drool map',2,'#efe6cc'],['The Professor: five cardigans',0,'#c9c2a8']];
+const washing=()=>sorting(LAUND,['30-day','Paid','Sheets'],'laundry','Laundry day','Three bags: 30-day men, paying three-quarter men, sheets.');
+const birthday=()=>play(end=>{const ppl=shuffle([['"Eleven years. By the grace of God and spite."',11],['"One year! ONE! I am going to throw up!"',1],['"Forty-two years. I knew Hub."',42],['"Five years. My wife still hides the keys."',5],['"Twenty. I came for the brisket."',20],['"Two years. Again."',2],['"Thirty-one. Do not hug me."',31],['"Seven years. Hug me."',7]]).slice(0,6);let i=0,t=0,hit=0,msg='';
+ const next=()=>{t=0;if(i>=6)return end(hit/6);const y=ppl[i][1];show('Birthday recipient',ppl[i][0],'Hand over the right chip.');const o=[y,...shuffle([1,2,5,7,11,20,31,42].filter(v=>v!=y)).slice(0,2)];buttons(shuffle(o).map(v=>[v==1?'1 year':`${v} years`,()=>give(v==y)]),'three')};
+ const give=ok=>{hit+=ok;msg=ok?pick(['The crowd ROARS','Somebody rings a cowbell','Carl is crying again']):'Wrong chip. The crowd gasps.';ok?tune([660,880]):beep(150);i++;next()};next();
+ return{tap(){},tick(dt){t+=dt*slow();if(t>6)give(false)},draw(){plain('#1d3557');R('#2f5d3a',0,170,W,102);for(let k=0;k<12;k++)R(['#ffd98a','#ee6b4d','#43c267'][k%3],8+k*20,54+Math.sin(k*.9)*7,5,6);text('Birthday night',120,30,22);R('#6d4730',88,120,64,60);R('#8f6242',88,120,64,8);wheel(g,120,152,18,'#e9b33f');for(let k=0;k<70;k++){const x=(k*37)%236,y=178+(k/14|0)*18+(calm?0:Math.abs(Math.sin(T*4+k))*3);R(['#c98f62','#7d4e33','#f0c9a8','#a56b46'][k%4],x+2,y,7,7);R(['#b04a35','#3f8ea0','#e9b33f','#7a3f8f','#eee'][k%5],x,y+7,11,9)}R('#222',186,138,44,22);R('#444',186,132,44,8);R('#222',190,160,4,14);R('#222',222,160,4,14);g.globalAlpha=.5;for(let k=0;k<4;k++)R('#ddd',200+k*5,118-((calm?k*8:T*14+k*9)%40),6,6);g.globalAlpha=1;R('#1b2426',20,72,200,8);R('#43c267',20,72,200*Math.max(0,1-t/6),8);text(msg,120,104,13)}}});
+
+/* ---------- the story ---------- */
+function rest(){goal=null;mini=null;for(const k in CAST)Object.assign(man[k],{x:CAST[k].x,y:CAST[k].y,way:[],then:null,sit:0,hide:CAST[k].hide});if(S.day>=4)Object.assign(man.newman,{hide:0,x:100,y:232});if(S.day)Object.assign(man.you,{x:76,y:44})}
+async function couch(){const y=man.you;rest();y.x=36;y.y=205;y.sit=1;hud();
+ if(S.tries)await say('old',pick(['"Welcome back. Seat is still warm."','"Glad you made it. We kept your cup."']),'Sit down',has('back')?'Keep Coming Back: you kept what you learned.':'');
+ S.book=1;let first=true;
+ for(;;){const id=run;if(first&&!S.tries)await say('house','"You want in? Get on the couch. Nobody gets a bed over the phone."','Get on the couch');
+  if(await couchGame())break;if(id!=run)return;first=false;S.tries++;
+  await say('house','"Three times. On your PHONE. Out."','Leave');await say('old','You make it as far as the mailbox. "Couch is still open," he yells.','Get back on the couch')}
+ const n=S.texts||0;
+ if(n>5)await choose('thirty',`"So you read ${n} texts. Now tell me what the doctor's opinion IS."`,[['"He says... drink water?"',{h:-3,r:2},'"Give me the phone." He writes your name on his clipboard, twice.'],['"I did not read it, sir."',{h:10,t:3},'"First honest thing on that couch all week. Give me the phone."']]);
+ else await say('thirty',n?`"Only ${n} texts. I have seen worse. Give me the phone."`:'"You did not touch your phone once? ...What are you up to?" He takes it anyway.');
+ await say('thirty','"That book goes where you go. Bed. Bathroom. Kitchen. Lose it and you are gone. And if you feel sick, holler. We get you to a doctor."');
+ await choose('house','"Why are you here?"',[['"I need help."',{h:10,t:8},'"Hm." He writes something down. "Bunk nine."'],['"My ride left."',{h:3,t:3},'The Old-Timer laughs so hard he has to sit. "Bunk nine."']]);
+ S.day=1;S.slot=0;save()}
+async function meeting(which){
+ const at=seats[S.chair],nm=S.chair?`chair ${S.chair+1}`:'the green chair';gather(true);
+ await act('thirty',['"TEN MINUTES TO SEATS!" He checks his clipboard. He checks it again.','"TEN MINUTES TO SEATS! Where is Tiny? WHERE IS TINY?"','"TEN MINUTES TO SEATS! We got visitors! Act normal!"'][which],`Go to ${nm}`,at);man.you.x=at[0];man.you.y=at[1];man.you.sit=1;
+ if(which==2&&S.day%3==0){const [w,q]=VISIT[(S.day/3-1)%3];await choose(w,q,[['Say nothing. Point at the clipboard',{t:6,s:3},'The 30-Day Man sees it. One tear rolls down his cheek.'],['Answer politely',{t:-8,r:3},'"TWO MINUTES! NO TALKING!" The clipboard snaps in half.']])}else await say('thirty','"TWO MINUTES! NO TALKING!"','Zip it');
+ const m=has('cotton')?1.6:1;
+ if(!S.chair){if(S.day==1&&!which)await say('thirty','"That is the green chair. First chair you sit in, and you read How It Works. Every meeting. Seven, one and seven."','Read');
+  const r=await reading(4);gain({s:Math.round(1+r*4),h:2,t:r>.7?2:0},m);await say(r>.7?'old':'house',r>.7?pick(['"Read it like that again at the next one."','"I heard every word. So did you, I hope."']):'"I have heard better reading from the microwave. Again next meeting."','Next',`${Math.round(r*4)} of 4 lines clear`)}
+ else if(which==0){const s=SHARES[(S.day)%SHARES.length];await choose('old',s.q,s.o)}
+ else{gain({s:3},m);await say(pick(['ray','barb','carl','ray','barb','old','sweet']),`"${pick(LINES)}"`,which==1?'Thanks for sharing':'Next')}
+ if(which==2){const w=SAY.find(x=>x.d<=S.day&&!has(x.k));if(w){S.say.push(w.k);tune([523,659,784]);await say('old',`"${w.n}." You have heard it a hundred times. Tonight you hear it.`,'Keep it',`New saying: ${w.e}`)}}
+ gather(false);await new Promise(r=>setTimeout(r,250))}
+async function chore(){
+ const d=S.day,k=d==1?'pack':['coffee','sort','phone','floor','wash','bath','coffee','phone','porch','sort','pack'][(d-2)%11];
+ const J={pack:['house','"New man. Bring me your bag." Five, five and five.','Go to your bunk',SPOT.bunk,packing],coffee:['phone','"I got the phone in one hand. Make the coffee?"','Go make coffee',SPOT.coffee,coffee],sort:['kitchen','"Church van just pulled up. Help me put up these donations or nobody eats."','Go to the kitchen',SPOT.kitchen,sorting],phone:['phone','"Cover the phone for me. One rule: no matter what they say, we are full."','Go to the phone',SPOT.phone,phones],floor:['thirty','"Chore time! You are on floors. You were on floors four minutes ago!"','Go mop the floor',[120,196],()=>scrub('thirty','"I can see that spot from HERE."')],wash:['laundry','"I got sheets for the whole house and one good arm. Help me sort."','Go to the laundry',[104,256],washing],bath:['show','"The three-quarter men do the bathroom, but one has called in sick. The show must go ON."','Go clean the bathroom',[140,44],()=>scrub('show','"Scrub from the DIAPHRAGM!"')],porch:['three','"Porch is a three-quarter chore. I will show you how. By watching you."','Go sweep the porch',SPOT.front,()=>scrub('three','"You missed a spot. I am enjoying this."')]}[k];
+ if(k=='pack'&&d>1)J[1]='"Locker inspection. Five, five and five. Let us see it."';
+ const forgot=d>1&&d%4!=1;S.book=forgot?0:1;
+ await act(...J.slice(0,4),forgot?['Wait, where is my book?',()=>{S.book=1;$('hint').textContent='It was under your chair. Now go.';beep(620)}]:null);
+ if(!S.book){S.lost++;S.book=1;gain({t:-9,r:3});await say('thirty',['"Where is your BOOK?" It is under your chair, where you left it.','"Book. BOOK! That is twice!"','"That is every time. Every single time. I am running out of clipboard."'][Math.min(S.lost-1,2)],'Get the book','30-day men carry the book everywhere. Lose it too often and you are out.');if(S.lost>=5){S.lost=0;return 'book'}}
+ const r=await J[4]();
+ const good=r>.6;gain(good?{t:Math.round(4+r*5),b:3,s:2}:has('prog')?{b:2}:{t:-5,r:4},has('work')?1.5:1);good&&tune([440,660]);
+ await say(J[0],good?pick(['"Good work. Do not let it go to your head."','"See? You are useful. Who knew."','"That will do. That will do."']):pick(['"I have seen it done worse. Once. By a dog."','"Progress. I am looking for it. It is in there."']),'Next',`Score: ${Math.round(r*100)}%`);
+ if(k=='phone'&&d==4)await say('thirty','"We got four empty beds. We are full. Do not think about it too hard."')}
+async function stepWork(){const n=S.step+1,[q,a,rep]=STEPS[n];const i=await ask('old',q,[[a,{h:9,s:6,r:n==4?6:-4}],['"Can we do this tomorrow?"',{h:-5,r:4}]]);
+ if(i){gain({h:-5,r:4});await say('old','"Sure. Tomorrow. Bring a mop, since you will still be here."');return}
+ gain({h:9,s:6,r:n==4?6:-4});S.step=n;save();tune([440,554,659]);await say('old',rep,'Next',`Step ${n} done. You need five to leave the 30-day dorm.`)}
+async function afternoon(){const d=S.day;
+ if(d==3){await say('thirty','"Clipboard says you got no sponsor. Everybody gets a sponsor. Pick one before my eye starts again."');const i=await ask('you','Who do you ask?',[['The Old-Timer'],['Motorcycle Ray'],['The donut']]);S.spon=1;gain({h:6,s:4});await say(i==1?'ray':'old',i==0?'"Took you long enough. Call me every day. Dishes first."':i==1?'"No." He points across the room at the Old-Timer. "Him. He is meaner."':'The Old-Timer eats the donut. "Looks like it is me."');return}
+ if([8,11,16,20,24].includes(d))return stepWork();
+ if(d==26){Object.assign(man.show,{hide:0});await say('show','"LAST SATURDAY OF THE MONTH! Birthday night! Two hundred people! Brisket! You, new man, you are on CHIPS! Do not embarrass the theater!"','Take the chips');const r=await birthday();man.show.hide=1;gain({s:r>.6?12:5,t:r>.6?8:0,b:5,r:-8});await say('show',r>.6?'"They LAUGHED! They WEPT! Carl wept twice!"':'"You gave a two-year man forty-two years. He is telling EVERYONE."','Get a plate',`Right chips: ${Math.round(r*6)} of 6`);return}
+ if([4,9,15,22].includes(d)){Object.assign(man.newman,{hide:0,x:36,y:205,way:[],sit:1,shirt:pick(['#777777','#99704a','#4f7a70']),hair:pick(['#3a2a20','#b06a30','#111111'])});
+  await say('house','"New man on the couch. Everybody slide down one."','Look over','You rotate to the next chair.');S.chair=Math.min(S.chair+1,4);
+  await choose('newman','He is shaking. He looks like you did.',[['Bring him water',{s:8,h:3},'You remember that glass. Now you are the one holding it.'],['Give him a speech',{h:-2,t:-2},'He did not need a speech. He needed the water.']]);send(man.newman,100,232);return}
+ if([5,13,21,27].includes(d)){tables();beep(140,.5);await act('house','"SOUND OFF!"','Get to the tables',SPOT.table);const h=2+rnd(11);await say('house',d==5?'"We are riding the wood. We read the book out loud from page one, table of contents and all, to the end of the first half. Then we start over. Could be two hours. Could be twelve."':'"Whoever left that wet towel out, I am praying for him. Specifically."','Ride the wood');
+  const r=await wood(h),c=has('pass')?3:r>.6?7:14;gain({r:c,s:4,h:4,t:r>.6?5:-4});gather(false);await say('house',r>.6?'"Now. Does anybody want to tell me about the towel?"':'"Some of you were resting your eyes. I have a list."','Next',`You rode the wood for ${h} hours.`);return}
+ const ti=[6,12,18,25].indexOf(d);
+ if(ti>=0){man.disease.hide=0;await act('you','Somebody is at the front door. You know that voice.','Go to the door',SPOT.front);
+  const i=await ask('disease',TEMPT[ti][0],[['Shut the door and tell somebody',{h:8,s:8,r:-6}],['Argue with him',{r:9,s:-4}],['Step outside for a minute',{s:-15}]]);man.disease.hide=1;
+  if(i==2)return 'left';gain(i?{r:9,s:-4}:{h:8,s:8,r:-6});await say(i?'disease':'old',i?'"I got all day, friend. I love to argue." You finally shut the door, worn out.':`"${TEMPT[ti][1]}"`);return}
+ const e=EV[S.evs=((S.evs??-1)+1)%EV.length];const m=man[e.w],was=m.hide;m.hide=0;await choose(e.w,e.q,e.o);m.hide=was}
+async function night(){await act('house','"Lights out. That means the lights AND you."','Go to your bunk',SPOT.bunk);
+ gain({b:3,r:has('day')?-7:-3});const d=S.day;
+ if([7,17,28].includes(d)){man.hub.hide=0;beep(180,.6,'sine');const G={7:['3 am. A see-through man in a hat is inspecting your bunk. "I started this place in 1952. Who bought THIS mattress?"','He floats off, muttering about thread count.'],17:['3 am. The ghost of Hub is at the sweets table. His hand goes straight through a donut. He tries again. It is hard to watch.','"Seventy years," he says, "and I never get a donut."'],28:['3 am. "You are nearly out of here," says Hub. "I have been trying to leave since the first meeting. They keep putting me on chores."','He picks up a ghost mop. He looks at you. You pick up a real one.']}[d];await choose('hub',G[0],[['"Yes sir, Mr. Carroll."',{t:5,s:6},G[1]],['Hide under the blanket',{s:2,r:-3},'"I can see you. I am a GHOST."']]);man.hub.hide=1}
+ await say('you',S.day>=30?'Thirty days. You count them twice. The 30-Day Man counts them on his clipboard. He gets 29.':pick(['You did not drink today. You also did not sleep, but one thing at a time.','Tiny starts up like a boat engine. You are almost fond of it.','Somebody down the row is praying. He is praying that Tiny stops.','You sleep with the book under your pillow. It counts as carrying it.']),d>=30?'Wake up':'Sleep',`Day ${d} done. ${30-d} to go.`)}
+async function out(why){S.tries++;tune([330,262,196]);
+ await say(why=='kicked'?'house':'you',why=='kicked'?'"You are out. Now." He has sole authority and a very firm pointing finger.':why=='mad'?'The resentment boils over. You grab your bag and walk out mad at everybody.':'One minute turns into three days.','Keep going');
+ await say('old','"The door swings both ways. This one is not locked. Come get on the couch."','Get back on the couch','This is not game over. You keep every saying.');
+ const b=has('back')?10:0;S.day=0;S.slot=0;S.chair=0;S.step=0;S.lost=0;S.veto=0;S.book=1;S.st={s:18+b,h:24+b,b:10,t:32+b,r:35-b};save()}
+async function finish(){S.done++;S.day=30;save();rest();
+ if(S.step<5){await say('thirty',`"Hold on. Clipboard says you did ${S.step} steps. You need FIVE to move up. SIT DOWN."`);while(S.step<5)await stepWork()}
+ tune([523,659,784,1047]);gather(true);man.you.x=66;man.you.y=122;
+ await say('house','"Thirty days." "I had you down for four. Tiny won the pool."');
+ await say('thirty','"I have to take you off my clipboard. I used PEN." He is breathing into a paper bag.');
+ await say('old','"Pack your five, five and five. You are moving to the 90-day dorm. You can get a job now. You also get the bathroom."');
+ const st=S.st;show('old','There is a new man on the couch. He is texting. The 30-Day Man is turning around.',`You finished 30 days with Serenity ${st.s}, Honesty ${st.h}, Body ${st.b}, Trust ${st.t}. Trips back to the couch: ${S.tries}.`);
+ const id=run;buttons([['Be the new man again',()=>{if(id!=run)return;const k={say:S.say,done:S.done};S={...FRESH(),...k};S.st.r=20;begin()},'go'],['The 90-day dorm: next chapter',()=>open_('soon')]]);
+ const a=document.createElement('a');a.className='btn';a.href=$('bGive').href;a.target='_blank';a.rel='noopener';a.textContent='Help keep a real bed open: donate';$('opts').prepend(a)}
+async function begin(){const id=++run;live=true;mode='house';rest();hud();save();
+ while(id==run){
+  if(!S.day){await couch();if(id!=run)return}
+  if(S.day>30)return finish();
+  if(S.slot==0){if(has('halt')){const k=['s','h','b','t'].sort((a,b)=>S.st[a]-S.st[b])[0];gain({[k]:5})}if(has('first'))gain({t:3})}
+  hud();const n=S.slot;let r;
+  if(n==0)await meeting(0);else if(n==1)r=await chore();else if(n==2)await meeting(1);else if(n==3)r=await afternoon();else if(n==4)await meeting(2);else await night();
+  if(id!=run)return;
+  if(!r&&S.st.t<=0&&!S.veto){S.veto=1;S.st.t=22;hud();await say('house','"You are out. Pack it."');man.director.hide=0;await say('director','He looks up from his coffee. "Vetoed." He goes back to his coffee.','Unpack','The Director can veto anything. He will not do it twice.');man.director.hide=1;save()}
+  if(r=='left'||r=='book'||S.st.t<=0||S.st.r>=100){await out(r=='left'?'left':r=='book'?'kicked':S.st.t<=0?'kicked':'mad');if(id!=run)return;continue}
+  if(++S.slot>5){S.slot=0;S.day++}save()}}
+function home(){run++;live=false;mode='title';mini=null;goal=null;hud();const sv=load();let c=0;const J=['"We\'re full."','"We\'re full."','"Yeah... we\'re full."','"Sir, this is the fourth time. We\'re full."','"I recognize your breathing. We\'re full."'];
+ const menu=()=>buttons([...(sv?.v==1&&sv.day?[[`Continue from day ${Math.min(sv.day,30)}`,()=>{S=sv;begin()},'go']]:[]),['Walk in and get on the couch',()=>{S=FRESH();begin()},sv?.day?'':'go'],['Call ahead first',()=>{beep(900,.2);show('phone',J[Math.min(c++,4)],'He will say this no matter what. Just show up.');menu()}]]);
+ show('old','Thirty days. One couch. One green chair. No phone. You will not last till lunch.','Unofficial prototype. Characters are made up, except Hub, who started the place.');menu()}
+
+/* ---------- menus ---------- */
+const PAGES={
+ menu:()=>`<h2>Menu</h2><p>Tap the house to walk, or use arrow keys. Tap a man to hear him out. Your progress saves on this device.</p><p><button data-p="help">Need help now?</button></p><p><button data-p="rules">House rules</button></p><p><button data-p="mute">Sound: ${mute?'off':'on'}</button></p><p><button data-p="home">Back to title</button></p>`,
+ help:()=>`<h2>Need help now?</h2><p>If you or somebody you love is struggling, these are free and open day and night in the US:</p><ul><li><b>SAMHSA helpline:</b> <a href="tel:18006624357">1-800-662-4357</a></li><li><b>Crisis line:</b> call or text <a href="tel:988">988</a></li><li><b>Emergency:</b> <a href="tel:911">911</a></li></ul><p>Stopping alcohol suddenly can be dangerous. Shaking, confusion, seizures or seeing things means get medical help right away.</p>`,
+ rules:()=>`<h2>House rules</h2><p>There are 21 of them.</p><ol><li>You stay on site for the first 30 days.</li><li>7 am, 1 pm and 7 pm. Every meeting.</li><li>The first chair is the green chair. The green chair reads.</li><li>Five shirts, five pants, five socks, five underwear.</li><li>On the phone, we are full.</li><li>When you hear "Sound off," get to the tables.</li><li>The House Manager has the final say.</li><li>30-day men carry the book everywhere, no matter what.</li><li>30-day men do not talk to each other.</li><li>Chores happen when the clipboard says so.</li><li>Get a sponsor. Finish Step Five or stay put.</li><li>Take one donut. One.</li></ol><p>Rules 13 to 21: nobody can remember them, but you will know when you break one.</p>`,
+ soon:()=>`<h2>The 90-day dorm</h2><p>Thirty beds, a job, rent, Step Eight, and the bathroom is your problem now. You also read the book to a 30-day man for an hour a day, and you finally understand the clipboard. This chapter is not built yet.</p>`,
+ say:()=>`<h2>Sayings</h2>${live&&has('let')&&S.letDay!=S.day?'<p><button data-p="let">Use Let Go: resentment −25</button></p>':''}<ul>${SAY.map(s=>`<li>${has(s.k)?`<b>${s.n}.</b> ${s.e}`:`Heard on day ${s.d}`}</li>`).join('')}</ul>`};
+function open_(p){$('dbody').innerHTML=PAGES[p]();if(!$('dlg').open)$('dlg').showModal()}
+$('dbody').onclick=e=>{const p=e.target.dataset?.p;if(!p)return;if(p=='mute'){mute=!mute;open_('menu')}else if(p=='home'){$('dlg').close();home()}else if(p=='let'){S.letDay=S.day;gain({r:-25});save();open_('say')}else open_(p)};
+$('dclose').onclick=()=>$('dlg').close();$('bMenu').onclick=()=>open_('menu');$('bSay').onclick=()=>open_('say');
+
+/* ---------- input ---------- */
+cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect(),k=Math.min(b.width/W,b.height/H),x=(e.clientX-b.left-(b.width-W*k)/2)/k,y=(e.clientY-b.top-(b.height-H*k)/2)/k;
+ if(x<0||y<0||x>W||y>H)return;if(mini)return mini.tap(x,y);if(mode!='house'||!goal)return;
+ const m=Object.values(man).find(m=>m.k!='you'&&!m.hide&&m.say&&Math.abs(m.x-x)<9&&y<m.y+4&&y>m.y-26);
+ if(m){$('hint').textContent=`${m.n}: ${pick(m.say)}`;beep(380);if(['tiny','prof','newman'].includes(m.k)){gain({t:-2});$('hint').textContent+=' 30-Day Man: "30-DAY MEN DO NOT TALK TO EACH OTHER!" Trust −2'}return}
+ const near_=Math.hypot(goal.at[0]-x,goal.at[1]-y)<24;send(man.you,...(near_?goal.at:[x,y]),near_?()=>{}:null)});
+cv.addEventListener('pointermove',e=>{if(!mini?.move||!(e.buttons||e.pointerType=='touch'))return;const b=cv.getBoundingClientRect(),k=Math.min(b.width/W,b.height/H),x=(e.clientX-b.left-(b.width-W*k)/2)/k,y=(e.clientY-b.top-(b.height-H*k)/2)/k;if(e.timeStamp-(cv.t||0)>60){cv.t=e.timeStamp;mini.move(x,y)}});
+addEventListener('keydown',e=>{if($('dlg').open)return;if(e.key.startsWith('Arrow'))e.preventDefault();keys[e.key]=1;if(e.key==' '&&mini&&document.activeElement?.tagName!='BUTTON'){e.preventDefault();if(!e.repeat)mini.tap()}if(/^[1-3]$/.test(e.key))$('opts').children[e.key-1]?.click()});
+addEventListener('keyup',e=>delete keys[e.key]);addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
+
+house();document.fonts?.load('8px "Pixelify Sans"').then(house).catch(()=>{});
+const start=d=>{if(d?.S){S=d.S;d.live?begin():home()}else home();requestAnimationFrame(frame)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,live}));hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
