@@ -740,7 +740,7 @@ async function beg(){S.bags=(S.bags||0)+1;const y=man.you;Object.assign(y,{x:80,
  return ok}
 async function out(why){if(why=='kicked'&&await beg())return true;
  const id=run;S.tries++;tune([330,262,196]);
- await say('you',why=='kicked'?'You carry your trash bag down the street. It rips at the corner. Five, five and five, all over the road.':why=='mad'?'The resentment boils over. You grab your bag and walk out mad at everybody.':'One minute turns into three days.','Keep going');
+ await say('you',why=='kicked'||why=='bagged'?'You carry your trash bag down the street. It rips at the corner. Five, five and five, all over the road.':why=='mad'?'The resentment boils over. You grab your bag and walk out mad at everybody.':'One minute turns into three days.','Keep going');
  await say('old','"The door swings both ways. This one is not locked. Come get on the couch."','Get back on the couch','This is not game over. You keep every saying.');
  const b=has('back')?10:0;S.day=0;S.slot=0;S.cd=1;S.chair=0;S.next=0;S.step=0;S.lost=0;S.rice=0;S.riceDay=0;S.snake=-9;S.job='';S.pts={};S.asked30=0;S.askJob=0;S.mean=0;S.veto=0;S.book=1;S.st={s:18+b,h:24+b,b:10,t:32+b,r:35-b};save()}
 async function finish(){S.done++;S.day=30;S.slot=0;record();save();hud();rest();
@@ -802,7 +802,7 @@ async function rent(){const q=S.tq,due=RENT*(q.owe+1);hud();
  if(q.cash>=due){await say('house',q.owe?`"You owe me for ${q.owe+1} weeks. $${due}." He has his hand out. His hand has been out since Tuesday.`:pick(['"Friday. $125." His hand is already out. It might be stuck that way.','"$125." You did not see him come in. You were in the SHOWER.','He slides a note under your pillow while you are lying on it. It says "$125."']),`Pay the $${due}`);q.cash-=due;q.owe=0;gain({t:6});hud();beep(880);
   await say('house',pick(['He counts it. He counts it again. He holds one up to the light. "Hm."','"You paid rent." He seems as surprised as you are.','He writes PAID on the wall in marker. You take a second to look at it.']),'Next',`You have $${q.cash} left.`);return}
  q.owe++;if(q.owe>1){await say('house',`"That is two weeks. $${due}. You got $${q.cash} and a ${{remodel:'TAPE MEASURE',popeyes:'VISOR',career:'BACKPACK'}[q.job]}." He is not even yelling. That is how you know.`,'Uh oh');return 'broke'}
- gain({t:-10,r:4});await say('house',q.job=='career'?`"$${q.cash}? You are SHORT." The Old-Timer whispers something to him. "...He is in SCHOOL? Fine. ONE week."`:`"$${q.cash}? That is not $125. I can count. You have ONE week."`,'Yes sir',`Next week you owe $${RENT*2}. Miss it and you go back to the 30-day dorm.`)}
+ gain({t:-10,r:4});await say('house',q.job=='career'?`"$${q.cash}? You are SHORT." The Old-Timer whispers something to him. "...He is in SCHOOL? Fine. ONE week."`:`"$${q.cash}? That is not $125. I can count. You have ONE week."`,'Yes sir',`Next week you owe $${RENT*2}. Miss it and you are out.`)}
 // "Got It Made": how sure you are that you are cured. The higher it is, the harder it pulls.
 const MADE=()=>`Got It Made: ${S.tq.made}%.${S.tq.made>=70?' That is BAD.':S.tq.made>=45?' Careful.':''}`;
 const made=n=>{S.tq.made=clamp((S.tq.made??20)+n,0,100)};
@@ -830,7 +830,7 @@ async function slip(){const q=S.tq,[name,col,pitch,fell]=SLIP[(q.wk-1)%8];made(q
 async function cup(){const q=S.tq;if(!q.used&&![2,5,7].includes(q.wk))return;
  if(!q.used){gain({t:5});return say('house',pick(['He is holding a cup. "Fill it." You are clean. You have never been this proud of pee.','"Cup." You hand it back full. He holds it up to the light like wine. "Hm. Clean." He sounds let down.']),'Wash my hands','You passed. Trust +5')}
  const i=await ask('house','He is standing in the bathroom door. He is holding a cup. He is not saying anything. He is just holding the cup.',[['Tell him the truth before he asks'],['"That is weird, I just went."']]);
- if(!i){gain({h:20});await say('house','He puts the cup down. It is the first time you have seen him sit. "You told on yourself. Nobody tells on themselves." He slides you your old bunk number. "Start over. INSIDE."','Yes sir');return 'dorm'}
+ if(!i){gain({h:20});await say('house','He puts the cup down. It is the first time you have seen him sit. "You told on yourself. Nobody tells on themselves." He shakes your hand. "You are still out. But come BACK."','Yes sir','Telling the truth does not save your bunk. It does make the couch easier.');return 'told'}
  await say('house','"I can wait," he says. He has a chair. He has a SANDWICH. He waits four hours. The cup turns a color nobody has a name for.','Uh oh','They do not usually go out on the hard stuff. It is kratom, weed and beer. It still gets you kicked out.');return 'used'}
 async function leaveEarly(){await say('you','"I got a job, I got money and I got NINETY-ish days. I do not need the couch, the clipboard or the cup. I got it MADE."','Leave like a legend','You give a speech on the way out. Nobody asked for the speech.');
  await frothy();await say('you','You get your own place. It is GREAT. You own a chair. For eleven days, everything is great.','And then?');
@@ -849,8 +849,7 @@ async function threeQuarter(){const q=S.tq,id=run;q.made??=20;S.slot=2;rest();hu
   if(id!=run)return;
   if(r=='left'){S.tq=null;save();await out('left');return}
   if(r=='gone'){S.tq=null;await restart3();return}
-  if(r=='used'){S.tq=null;S.day=22;S.slot=0;save();hud();if(!(await out('kicked')))return;S.chair=4;S.st.r=Math.min(S.st.r,45);save();return}
-  if(r=='broke'||r=='dorm'||S.st.t<=0||S.st.r>=100){S.tq=null;S.day=22;S.slot=0;S.step=Math.min(S.step,5);S.st.t=45;S.st.r=Math.min(S.st.r,45);S.chair=4;save();hud();await say('thirty','He is already holding your old spot on the clipboard. He never erased it. "Welcome BACK. Bunk nine. TEN MINUTES TO SEATS!"','Carry your crate back','You are back in the 30-day dorm, on day 22. It happens.');return}
+  if(r=='used'||r=='told'||r=='broke'||S.st.t<=0||S.st.r>=100){S.tq=null;S.day=30;save();await say('house','"BLACK BAG HIM!"','Oh no','Three-quarter men do not get to beg. Everything you own goes in a trash bag. The crate stays.');await out('bagged');if(id!=run)return;if(r=='told')gain({h:15,t:6});save();return}
   if(++q.beat>7){q.beat=0;q.wk++;record()}save()}
  return ending()}
 async function restart3(){const t=S.tries;S={...FRESH(),say:S.say,done:S.done,name:S.name,tries:t+1};S.st.r=30;save()}
