@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function season(s) { return s.matches('test|live[1-9]'); }
+    function good(d) {
+      return d.keys().hasOnly(['name', 'av', 'win', 'day', 'score'])
+        && d.keys().hasAll(['name', 'av', 'win', 'day', 'score'])
+        && d.name is string && d.name.matches('[^<>&"@/:]{1,14}')
+        && !d.name.matches('.*[0-9]{5}.*')
+        && d.av is int && d.av >= 0 && d.av < 18
+        && d.win is int && d.win >= 0 && d.win < 3
+        && d.day is int && d.day >= 0 && d.day <= 90
+        && d.score is int && d.score >= 0
+        && d.score <= d.day * 100 + 400 + d.win * 1000;
+    }
+    match /board/{s}/players/{id} {
+      allow get: if season(s);
+      allow list: if season(s) && request.query.limit <= 50;
+      allow create: if season(s) && id.matches('[a-z0-9]{20}')
+        && good(request.resource.data);
+      allow update: if season(s) && good(request.resource.data)
+        && request.resource.data.name == resource.data.name
+        && request.resource.data.score > resource.data.score;
+    }
+    match /board/{s}/days/{d} {
+      allow get: if season(s);
+      allow create: if season(s) && d.matches('20[0-9]{2}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['n'])
+        && request.resource.data.n == 1;
+      allow update: if season(s)
+        && request.resource.data.keys().hasOnly(['n'])
+        && request.resource.data.n == resource.data.n + 1;
+    }
+  }
+}
