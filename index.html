@@ -15,10 +15,10 @@
 <style>
 :root{color-scheme:dark;--deep:#0f3036;--mid:#1c4b51;--paper:#f6f0d8;--ink:#1b2426;--brick:#b04a35;--green:#43c267}
 *{box-sizing:border-box;min-width:0;font-variant-ligatures:none!important}
-html,body{height:100%}
+html,body{height:100%}button,a,canvas{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 body{font-variant-ligatures:none;margin:0;background:var(--deep);color:var(--paper);font:20px/1.2 VT323,ui-monospace,monospace;overflow:hidden}
 h1,h2,button,.who,a.btn{font-family:"Pixelify Sans",VT323,sans-serif}
-#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:1100px;margin:auto}
+#app{height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:1100px;margin:auto}
 header{padding:6px 12px;display:grid;gap:4px}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
 #when{font:700 20px "Pixelify Sans",sans-serif}
@@ -43,14 +43,18 @@ header{padding:6px 12px;display:grid;gap:4px}
 #opts.three button{text-align:center;padding:8px 4px}
 #opts button:active{transform:translateY(2px)}
 #opts button.go,a.btn{background:var(--green);color:#08210f;border-color:#1b7436}
+#opts input{width:100%;min-height:48px;padding:8px 12px;border:3px solid var(--mid);background:#fff;color:var(--ink);font:22px VT323,monospace;user-select:text;-webkit-user-select:text}
+.board{width:100%;border-collapse:collapse}.board td,.board th{padding:6px 4px;text-align:left;border-bottom:2px solid #d8cfae}.board td:nth-child(n+3),.board th:nth-child(n+3){text-align:right}.board td:nth-child(2){overflow-wrap:anywhere}.board .me{background:#cdeec9}
 #opts small{display:block;font:16px VT323,monospace;opacity:.95}
 :focus-visible{outline:3px solid #ff9c5b;outline-offset:2px}
 dialog{background:var(--paper);color:var(--ink);border:6px solid var(--brick);max-width:min(560px,94vw);max-height:88vh;overflow:auto;padding:16px;font-size:20px}
 dialog::backdrop{background:#08191dcc}
 dialog h2{margin:0 0 8px;font-size:26px}dialog a{color:#12525a}dialog a.btn{color:#08210f;margin:10px 0}
 dialog li{margin-bottom:5px}dialog ul,dialog ol{padding-left:26px;margin:8px 0}
-@media(min-width:760px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1.25fr) minmax(280px,1fr)}header{grid-column:1/-1}#panel{height:auto;border-top:0;border-left:6px solid var(--brick)}}
-@media(max-height:680px) and (max-width:759px){#panel{height:46vh}#face{width:48px;height:48px}}
+@media(max-width:759px){header{padding:4px 12px;gap:2px}#when{font-size:18px;white-space:nowrap}.tools button,.tools a{padding:0 9px;font-size:15px}#txt{font-size:19px;line-height:1.1}#hint{font-size:16px;line-height:1.1;margin-top:3px}#stats{font-size:15px}#panel{padding:7px 12px 10px;height:min(300px,48dvh)}#app.big #panel{height:min(204px,42dvh)}#app.title #panel{height:auto}#face{width:52px;height:52px}}
+@media(max-width:379px){#when{font-size:16px}.tools{gap:3px}.tools button,.tools a{padding:0 6px;font-size:14px}}
+@media(min-width:760px),(orientation:landscape) and (min-width:560px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1.25fr) minmax(280px,1fr)}header{grid-column:1/-1}#app #panel,#app.big #panel,#app.title #panel{height:auto;border-top:0;border-left:6px solid var(--brick)}}
+@media(max-height:480px) and (min-width:560px){header{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}header .row{gap:14px;order:2}#stats{order:1}}
 </style></head><body>
 <div id="app">
 <header><div class="row"><span id="when">The Wheelhouse</span><span class="tools"><button id="bSay">Sayings</button><button id="bMenu">Menu</button><a id="bGive" href="https://thewheelhouse.networkforgood.com/projects/142817-recovery-program" target="_blank" rel="noopener">Donate</a></span></div><div id="stats"></div></header>
@@ -129,6 +133,34 @@ EV.push(
  {w:'show',q:'The Showman bursts in wearing a scarf. "Gentlemen! This toilet is not broken. This toilet is in its SECOND ACT."',o:[['Hold the flashlight',{t:8,s:4},'"Magnificent. You have presence. Hold it LEFT."'],['Applaud',{s:7,r:-6},'He bows. The toilet overflows on cue.']]},
  {w:'laundry',q:'"I am up for replacement. You want this job? Everybody wants this job. Three-quarter men pay CASH."',o:[['Apply properly',{h:6,t:6},'The waiting list is eleven men long. One of them is the Old-Timer.'],['Start a rumor about his folding',{h:-9,r:6,t:-5},'Your sheets come back damp for a week.']]},
  {w:'director',q:'The Director walks through. He can approve or veto anything, any time. He looks at your sandwich.',o:[['"Is this approved, sir?"',{t:10,s:3},'A long pause. "Approved." You have never tasted a better sandwich.'],['Take a bite while he is looking',{t:-9,r:-3},'"Vetoed." He takes the sandwich.']]});
+// extra bad ideas: event number, button, effects, what happens, 'bag' = black bagged on the spot
+[[0,'Put a sock in it. Literally.',{t:-10,r:-6},'It was a clean sock. He is still upset.'],
+ [2,'Pack HIS bag',{t:-20,r:-8},'You get as far as his second boot.','bag'],
+ [4,'Hide the dishes in the oven',{t:-14,h:-10},'The Kitchen Manager preheats it.'],
+ [5,'Start a splinter group',{t:-12,r:8},'Your group has two members and three treasurers.'],
+ [8,'Lick the bench',{t:-6,r:-4},'Nobody wants the spot now. Including you.'],
+ [9,'Sell it for $2 a slice',{t:-16,h:-12},'You made $14. The House Manager would like to discuss the $14.'],
+ [10,'Blame the ghost of Hub',{h:-9,t:-4},'A cold wind comes down the stairs and says "LIAR."'],
+ [12,'"I will have what Tiny is having."',{t:-12,h:-6},'He writes that down. He underlines it.'],
+ [14,'Flush it anyway',{t:-12,r:-5},'"ACT THREE!" screams the Showman, from on top of the sink.'],
+ [16,'Offer him a bite. From your hand.',{t:-5,s:4},'He considers it for longer than anyone is comfortable with. "Vetoed."']
+].forEach(([i,...o])=>EV[i].o.push(o));
+EV.forEach((e,i)=>i%2&&e.o.reverse());
+// after lights out: [text, good button, good effects, good result, bad button, chance of getting caught, bad effects, got away with it, got caught]
+const NIGHT={2:['Your stomach growls. The sweets table is forty feet away. In the dark. Alone.','Stay in your bunk',{s:5,h:3},'You fall asleep dreaming about a bear claw.','Donut heist',.5,{b:5,h:-8},'You eat four in the dark. One was a sponge.','The lights come on. The Sweets Man has been sitting there the whole time. "I COUNT them."'],
+ 5:['Tiny whispers that he has a second cell phone. "Want to order a pizza?"','Roll over',{s:5,t:3},'He orders it anyway. They deliver it to the House Manager.','Extra large, everything on it',.65,{b:6,h:-9,t:-4},'It arrives through the window. It is the best night of your life.','The pizza man rings the bell. The FRONT bell.'],
+ 10:['There is a Whataburger half a mile away. There is also a window.','Close the window',{s:7,h:4},'You can still smell it. You are a hero.','Out the window',.7,{b:8,h:-12,t:-5},'You are back in 20 minutes with onion rings and no regrets.','You land on the House Manager. He was out there watering the flowers.'],
+ 14:['The Professor is running a dominoes game in the bathroom. The stakes are socks.','Go back to bed',{s:5,h:4},'You still have five socks. You are the only man who does.','Deal me in',.45,{r:-6,h:-9},'You win eleven socks. Now you are over the limit.','"Five, five and FIVE," says a voice from the shower.'],
+ 19:['Somebody left the 30-Day Man\'s clipboard on the couch. Unattended.','Return it',{t:10,h:6},'He hugs it. Then he hugs you. Then he hugs it again.','Make some edits',.55,{r:-9,h:-12},'By morning Tiny is on bathrooms until 2041.','He was not asleep. He never sleeps. "That is not my HANDWRITING."'],
+ 23:['The House Manager\'s hat is on his desk. Your head is cold.','Leave the hat alone',{s:6,t:4},'It is a good hat. It is not your hat.','Wear the hat',.6,{r:-8,t:-6},'You tell three men to make their beds. They DO it.','You turn around. He is wearing your pillowcase. Nobody speaks.']};
+const BEG=[['Tell the truth',.8,'"I messed up. I got nowhere to go and I miss the coffee."','"NOBODY misses the coffee. ...Get in here."','"That was beautiful. No."'],
+ ['Offer to clean the bathroom forever',.65,'"Forever," you say. You hear a Three-Quarter Guy cheer.','"Forever is a long time. Mop is by the door."','"I have SEEN how you clean."'],
+ ['Cry',.45,'You go for one single tear. You get the whole weather system.','Crying Carl opens the door. He is also crying. You are in.','"Carl does it better."'],
+ ['Slide a donut under the door',.5,'It does not fit. You push.','The donut is gone. The door is unlocked.','The donut comes back. There is a bite out of it.'],
+ ['Quote the book at him',.3,'You get the page number wrong.','Big Book Barbara yells the right one from the parking lot. He lets you in to make her stop.','"That is the table of contents."'],
+ ['Blame Tiny',.1,'"It was Tiny."','Tiny confesses. It WAS Tiny. Nobody is more surprised than you.','"Tiny has been standing next to me this whole time."'],
+ ['Sing outside his window',.4,'You know one song. It is about whiskey.','The Showman comes out for the encore. You are in, on tour.','He closes the window. Then the curtains. Then he turns off the porch light.'],
+ ['Pretend you are a new man',.35,'You put your shirt on backwards. "Hello. I am... Steve."','"Welcome, Steve." He knows. He is just tired.','"We are full, Steve."']];
 const STEPS=[null,
  ['Step One. Your sponsor asks if you can manage your own life.','"I slept behind a Whataburger."','"I will put that down as a no."'],
  ['Step Two. He asks if you could believe something out there is smarter than you.','"The coffee pot, maybe."','"It is a start. Men have started with less."'],
@@ -153,12 +185,24 @@ const has=k=>S.say.includes(k);
 const NAMES={s:'Serenity',h:'Honesty',b:'Body',t:'Trust',r:'Resentment'};
 function hud(){
  $('stats').innerHTML=Object.keys(NAMES).map(k=>`<div class="${k}"><span>${k=='r'?'Resent':NAMES[k]}</span><i><b style="width:${S.st[k]}%"></b></i></div>`).join('');
- $('stats').style.visibility=live?'visible':'hidden';
+ $('stats').style.display=live?'':'none';$('app').classList.toggle('title',!live);
  $('when').textContent=!live?'The Wheelhouse':S.day?`Day ${S.day}, ${CLOCK[S.slot]||'late'}`:'The couch';
 }
 const CLOCK=['7 am','10 am','1 pm','4 pm','7 pm','10 pm'];
 function gain(e,m=1){for(const k in e)S.st[k]=clamp(S.st[k]+Math.round(e[k]*(e[k]>0&&k!='r'?m:1)));hud()}
 const fx=e=>Object.keys(e).map(k=>`${NAMES[k]} ${e[k]>0?'+':'−'}${Math.abs(e[k])}`).join(', ');
+
+/* ---------- the clipboard (scores) ---------- */
+const BKEY='wheelhouse-board-1',esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const rows=()=>{try{const a=JSON.parse(localStorage.getItem(BKEY));return Array.isArray(a)?a:[]}catch{return[]}};
+const score=()=>Math.max(0,Math.min(S.day,30)*100+S.st.s+S.st.h+S.st.b+S.st.t-S.st.r-25*S.tries);
+// One row per player, keeping that player's best score. Scores stay on this device.
+function record(){if(!S.name)return;const a=rows(),n=S.name.toLowerCase(),me=a.find(x=>x.name.toLowerCase()==n),now={name:S.name,day:Math.min(S.day,30),score:score()};
+ if(!me)a.push(now);else if(now.score>me.score)Object.assign(me,now);a.sort((x,y)=>y.score-x.score);try{localStorage.setItem(BKEY,JSON.stringify(a.slice(0,20)))}catch{}}
+const askName=()=>new Promise(res=>{const id=run;show('thirty','"Name? For the clipboard. First name or a nickname. We do not do last names here."','This is the name on the score board.');
+ const i=document.createElement('input');i.id='pname';i.maxLength=14;i.autocomplete='off';i.placeholder='Nickname';i.setAttribute('aria-label','Nickname for the score board');i.value=load()?.name||rows()[0]?.name||'';
+ const ok=()=>{if(id!=run)return;const n=i.value.trim().replace(/\s+/g,' ')||'Some Guy';i.blur();$('opts').replaceChildren();beep(620);res(n)};
+ buttons([['Write it down',ok,'go']]);$('opts').prepend(i);i.onkeydown=e=>{if(e.key=='Enter')ok()}});
 
 /* ---------- sound ---------- */
 let ac;const beep=(f=440,d=.07,type='square')=>{if(mute)return;try{ac??=new AudioContext;const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.value=.035;v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}};
@@ -223,7 +267,7 @@ function guy(m,q=g){if(m.ghost){q.globalAlpha=.7}const x=m.x|0,y=m.y|0,st=m.way.
  if(!s){R(m.pants,x-4,y-6,3,st?4:6,q);R(m.pants,x+1,y-6,3,st?6:5,q);R('#1b1b1b',x-4,y-(st?3:1),3,2,q);R('#1b1b1b',x+1,y-1,3,2,q)}else R(m.pants,x-4,y-5,9,5,q);
  const u=y-s*-1;
  R(m.shirt,x-5-w,u-14,10+2*w,9,q);R('#0002',x+2+w,u-14,3,9,q);R(m.skin,x-6-w,u-12,2,6,q);R(m.skin,x+4+w,u-12,2,6,q);
- if(m.tie)R('#c33',x-1,u-14,2,7,q);if(m.scarf){R('#ffcf4a',x-5,u-15,10,3,q);R('#ffcf4a',x+1,u-13,3,8,q)}if(m.clip){R('#8a5630',x-9,u-11,7,9,q);R('#fff',x-8,u-9,5,6,q);R('#999',x-7,u-12,3,2,q)}if(m.k=='you'&&S.book&&S.day&&!m.nobook){R('#23406b',x+3,u-10,6,7,q);R('#f6f0d8',x+8,u-9,1,5,q)}R(m.skin,x-4,u-22,8,8,q);R(m.hair,x-4,u-23,8,3,q);R(m.hair,x-5,u-22,1,4,q);R(m.hair,x+4,u-22,1,4,q);
+ if(m.bag){R('#15181b',x-17,y-13,11,12,q);R('#15181b',x-14,y-17,5,5,q);R('#4a5258',x-15,y-11,2,6,q)}if(m.tie)R('#c33',x-1,u-14,2,7,q);if(m.scarf){R('#ffcf4a',x-5,u-15,10,3,q);R('#ffcf4a',x+1,u-13,3,8,q)}if(m.clip){R('#8a5630',x-9,u-11,7,9,q);R('#fff',x-8,u-9,5,6,q);R('#999',x-7,u-12,3,2,q)}if(m.k=='you'&&S.book&&S.day&&!m.nobook){R('#23406b',x+3,u-10,6,7,q);R('#f6f0d8',x+8,u-9,1,5,q)}R(m.skin,x-4,u-22,8,8,q);R(m.hair,x-4,u-23,8,3,q);R(m.hair,x-5,u-22,1,4,q);R(m.hair,x+4,u-22,1,4,q);
  if(m.shades)R('#000',x-4,u-19,8,2,q);else{R('#1b1b1b',x-2,u-18,1,2,q);R('#1b1b1b',x+2,u-18,1,2,q)}
  if(m.beard)R(m.hair,x-4,u-16,8,3,q);
  if(m.hat=='chef'){R('#fff',x-5,u-28,10,5,q);R('#dde',x-4,u-24,8,2,q)}if(m.hat=='cap'){R('#1f3d5c',x-4,u-25,8,3,q);R('#152a40',x-4,u-22,10,1,q)}if(m.hat=='fedora'){R('#8fc6cb',x-6,u-23,12,2,q);R('#a9dcdf',x-4,u-27,8,4,q)}q.globalAlpha=1}
@@ -273,12 +317,13 @@ function show(k,text,hint=''){$('who').textContent=(CAST[k]||{n:k}).n;$('txt').t
 function buttons(list,cls=''){const o=$('opts');o.className=cls;o.replaceChildren(...list.map(([l,f,c,sub])=>{const b=document.createElement('button');b.textContent=l;if(c)b.className=c;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=f;return b}))}
 const ask=(k,text,opts,hint)=>new Promise(res=>{const id=run;show(k,text,hint);buttons(opts.map((o,i)=>[o[0],()=>{if(id!=run)return;beep(520);$('opts').replaceChildren();res(i)},opts.length==1?'go':'',o[1]&&has('tape')?fx(o[1]):'']))});
 const say=(k,t,b='Next',h)=>ask(k,t,[[b]],h);
-const act=(k,text,label,at,extra)=>new Promise(done=>{const id=run;show(k,text,'Tap the house to walk. Tap a man to talk to him.');const go=()=>send(man.you,...at,()=>{});goal={at,done:()=>{if(id==run){beep(660);$('opts').replaceChildren();man.you.way=[];done()}}};buttons([[label,go,'go'],...(extra?[[extra[0],()=>{extra[1]();buttons([[label,go,'go']])}]]:[])])});
-async function choose(k,q,o){const i=await ask(k,q,o),[,e,r]=o[i];gain(e);await say(k,r,'Next',fx(e));return i}
+const act=(k,text,label,at,extra)=>new Promise(done=>{const id=run;show(k,text,'Tap the house to walk. Tap a man to talk to him.');const go=()=>send(man.you,...at,()=>{});roomy(1);goal={at,done:()=>{if(id==run){roomy(0);beep(660);$('opts').replaceChildren();man.you.way=[];done()}}};buttons([[label,go,'go'],...(extra?[[extra[0],()=>{extra[1]();buttons([[label,go,'go']])}]]:[])])});
+async function choose(k,q,o){const i=await ask(k,q,o),[,e,r,bag]=o[i];gain(e);await say(k,r,'Next',fx(e));return bag}
 
 /* ---------- mini-games ---------- */
 const slow=()=>has('easy')?.72:1;
-const play=make=>new Promise(res=>{const id=run;mini=make(s=>{mini=null;$('opts').replaceChildren();if(id==run)res(clamp(s,0,1))})});
+const roomy=on=>$('app').classList.toggle('big',!!on);
+const play=(make,tall)=>new Promise(res=>{const id=run;roomy(!tall);mini=make(s=>{mini=null;roomy(0);$('opts').replaceChildren();if(id==run)res(clamp(s,0,1))})});
 const text=(s,x,y,z=14,c='#fff1c9')=>{g.fillStyle=c;g.font=`700 ${z}px "Pixelify Sans",monospace`;g.textAlign='center';g.fillText(String(s).replace(/f(?=[filt])/g,'f\u200c'),x,y)};
 const plain=(a='#1c4b51')=>{R(a,0,0,W,H)};
 const reading=n=>play(end=>{let p=0,i=0,hit=0,z=40+rnd(120),msg='',lines=shuffle(READ);
@@ -301,7 +346,7 @@ const sorting=(src=FOOD,names=['Fridge','Pantry','Sweets'],who='kitchen',head='D
 const phones=()=>play(end=>{const c=shuffle(CALLS).slice(0,6);let i=0,t=0,hit=0,msg='';
  const next=()=>{t=0;if(i>=6)return end(hit/6);show('phone',c[i],'You know what to say.');beep(900,.12);setTimeout(()=>beep(900,.12),160);buttons(shuffle([["We're full.",1],...shuffle(WRONG).slice(0,2).map(w=>[w,0])]).map(([l,v])=>[l,()=>ans(v)]))};
  const ans=v=>{hit+=v;msg=v?"We're full.":'He is on his way over now...';beep(v?620:170);i++;next()};next();
- return{tap(){},tick(dt){t+=dt*slow();if(t>6)ans(0)},draw(){plain('#2d5a66');text(`Call ${Math.min(i+1,6)} of 6`,120,28,20);const j=calm?0:Math.sin(T*50)*(T%1.2<.5?2:0);R('#0003',58,178,130,14);R('#a32d22',54,112,132,72);R('#c43a2c',54,112,132,12);R('#8a2119',38+j,72,164,18);R('#c43a2c',38+j,66,164,14);R('#c43a2c',34+j,76,38,30);R('#c43a2c',168+j,76,38,30);R('#f6f0d8',88,120,64,58);for(let k=0;k<9;k++)R('#4b2f1f',95+(k%3)*19,126+(k/3|0)*17,12,11);R('#12262b',30,212,180,10);R('#43c267',30,212,180*Math.max(0,1-t/6),10);text(msg,120,250,14)}}});
+ return{tap(){},tick(dt){t+=dt*slow();if(t>6)ans(0)},draw(){plain('#2d5a66');text(`Call ${Math.min(i+1,6)} of 6`,120,28,20);const j=calm?0:Math.sin(T*50)*(T%1.2<.5?2:0);R('#0003',58,178,130,14);R('#a32d22',54,112,132,72);R('#c43a2c',54,112,132,12);R('#8a2119',38+j,72,164,18);R('#c43a2c',38+j,66,164,14);R('#c43a2c',34+j,76,38,30);R('#c43a2c',168+j,76,38,30);R('#f6f0d8',88,120,64,58);for(let k=0;k<9;k++)R('#4b2f1f',95+(k%3)*19,126+(k/3|0)*17,12,11);R('#12262b',30,212,180,10);R('#43c267',30,212,180*Math.max(0,1-t/6),10);text(msg,120,250,14)}}},1);
 const packing=()=>play(end=>{const K=['Shirts','Pants','Socks','Underwear'],pile=shuffle([...Array(7).fill(0),...Array(6).fill(1),...Array(8).fill(2),...Array(7).fill(3),4,4]);let bad=0,msg='';
  const cnt=k=>pile.filter(v=>v==k).length;
  const info=()=>show('house','"Five, five and five. Five shirts, five pants, five socks, five underwear. Lose the rest."',K.map((n,k)=>`${n} ${cnt(k)}`).join(' · ')+(cnt(4)?` · Contraband ${cnt(4)}`:''));
@@ -348,11 +393,12 @@ async function couch(){const y=man.you;rest();y.x=36;y.y=205;y.sit=1;hud();
  S.book=1;let first=true;
  for(;;){const id=run;if(first&&!S.tries)await say('house','"You want in? Get on the couch. Nobody gets a bed over the phone."','Get on the couch');
   if(await couchGame())break;if(id!=run)return;first=false;S.tries++;
-  await say('house','"Three times. On your PHONE. Out."','Leave');await say('old','You make it as far as the mailbox. "Couch is still open," he yells.','Get back on the couch')}
+  await say('house','"Three times. On your PHONE. BLACK BAG HIM!"','I only have one sock');await say('old','You make it as far as the mailbox. "Couch is still open," he yells.','Get back on the couch')}
  const n=S.texts||0;
  if(n>5)await choose('thirty',`"So you read ${n} texts. Now tell me what the doctor's opinion IS."`,[['"He says... drink water?"',{h:-3,r:2},'"Give me the phone." He writes your name on his clipboard, twice.'],['"I did not read it, sir."',{h:10,t:3},'"First honest thing on that couch all week. Give me the phone."']]);
  else await say('thirty',n?`"Only ${n} texts. I have seen worse. Give me the phone."`:'"You did not touch your phone once? ...What are you up to?" He takes it anyway.');
  await say('thirty','"That book goes where you go. Bed. Bathroom. Kitchen. Lose it and you are gone. And if you feel sick, holler. We get you to a doctor."');
+ if(!S.name){S.name=await askName();await say('thirty',S.name=='Some Guy'?'"Some Guy. Fine. I have three of those."':`"${S.name}." He writes it down. He spells it wrong. He uses pen.`)}
  await choose('house','"Why are you here?"',[['"I need help."',{h:10,t:8},'"Hm." He writes something down. "Bunk nine."'],['"My ride left."',{h:3,t:3},'The Old-Timer laughs so hard he has to sit. "Bunk nine."']]);
  S.day=1;S.slot=0;save()}
 async function meeting(which){
@@ -393,23 +439,33 @@ async function afternoon(){const d=S.day;
  if(ti>=0){man.disease.hide=0;await act('you','Somebody is at the front door. You know that voice.','Go to the door',SPOT.front);
   const i=await ask('disease',TEMPT[ti][0],[['Shut the door and tell somebody',{h:8,s:8,r:-6}],['Argue with him',{r:9,s:-4}],['Step outside for a minute',{s:-15}]]);man.disease.hide=1;
   if(i==2)return 'left';gain(i?{r:9,s:-4}:{h:8,s:8,r:-6});await say(i?'disease':'old',i?'"I got all day, friend. I love to argue." You finally shut the door, worn out.':`"${TEMPT[ti][1]}"`);return}
- const e=EV[S.evs=((S.evs??-1)+1)%EV.length];const m=man[e.w],was=m.hide;m.hide=0;await choose(e.w,e.q,e.o);m.hide=was}
+ const e=EV[S.evs=((S.evs??-1)+1)%EV.length];const m=man[e.w],was=m.hide;m.hide=0;const bag=await choose(e.w,e.q,e.o);m.hide=was;return bag}
 async function night(){await act('house','"Lights out. That means the lights AND you."','Go to your bunk',SPOT.bunk);
  gain({b:3,r:has('day')?-7:-3});const d=S.day;
  if([7,17,28].includes(d)){man.hub.hide=0;beep(180,.6,'sine');const G={7:['3 am. A see-through man in a hat is inspecting your bunk. "I started this place in 1952. Who bought THIS mattress?"','He floats off, muttering about thread count.'],17:['3 am. The ghost of Hub is at the sweets table. His hand goes straight through a donut. He tries again. It is hard to watch.','"Seventy years," he says, "and I never get a donut."'],28:['3 am. "You are nearly out of here," says Hub. "I have been trying to leave since the first meeting. They keep putting me on chores."','He picks up a ghost mop. He looks at you. You pick up a real one.']}[d];await choose('hub',G[0],[['"Yes sir, Mr. Carroll."',{t:5,s:6},G[1]],['Hide under the blanket',{s:2,r:-3},'"I can see you. I am a GHOST."']]);man.hub.hide=1}
- await say('you',S.day>=30?'Thirty days. You count them twice. The 30-Day Man counts them on his clipboard. He gets 29.':pick(['You did not drink today. You also did not sleep, but one thing at a time.','Tiny starts up like a boat engine. You are almost fond of it.','Somebody down the row is praying. He is praying that Tiny stops.','You sleep with the book under your pillow. It counts as carrying it.']),d>=30?'Wake up':'Sleep',`Day ${d} done. ${30-d} to go.`)}
-async function out(why){S.tries++;tune([330,262,196]);
- await say(why=='kicked'?'house':'you',why=='kicked'?'"You are out. Now." He has sole authority and a very firm pointing finger.':why=='mad'?'The resentment boils over. You grab your bag and walk out mad at everybody.':'One minute turns into three days.','Keep going');
+ const N=NIGHT[d];if(N){const i=await ask('you',N[0],[[N[1],N[2]],[N[4],N[6]]]);if(!i){gain(N[2]);await say('you',N[3],'Next',fx(N[2]))}else if(Math.random()<N[5]){beep(110,.4);gain({h:-6});await say('house',N[8],'Uh oh');return 'bag'}else{gain(N[6]);await say('you',N[7],'Next',`You got away with it. ${fx(N[6])}`)}}
+ await say('you',S.day>=30?'Thirty days. You count them twice. The 30-Day Man counts them on his clipboard. He gets 29.':pick(['You did not drink today. You also did not sleep, but one thing at a time.','Tiny starts up like a boat engine. You are almost fond of it.','Somebody down the row is praying. He is praying that Tiny stops.','You sleep with the book under your pillow. It counts as carrying it.']),d>=30?'Wake up':'Sleep',`Day ${d} done. ${30-d} to go. Sober score: ${score()}`);record()}
+async function beg(){S.bags=(S.bags||0)+1;const y=man.you;Object.assign(y,{x:80,y:260,way:[],sit:0,bag:1,nobook:1});
+ await say('house','"BLACK BAG HIM!"','Oh no','You are getting black bagged. Everything you own goes in a trash bag, and the bag goes on the porch. So do you.');
+ const pool=shuffle(BEG);let ok=0;
+ for(let t=0;t<3&&!ok;t++){const two=pool.slice(t*2,t*2+2);const i=await ask('you',['You are on the porch with your trash bag. The door is shut. You could beg.','Still on the porch. Your bag has a hole in it now.','Last try. A squirrel is watching you with pity.'][t],[...two.map(o=>[o[0]]),['Keep my pride and leave']]);
+  if(i==2)break;const o=two[i];await say('you',o[2],'Wait for it');ok=Math.random()<o[1]+S.st.h/500;beep(ok?700:150,.2);await say('house',ok?o[3]:o[4],ok?'Back inside':t<2?'Try again':'Pick up the bag')}
+ y.bag=0;y.nobook=0;
+ if(ok){S.st.t=Math.max(S.st.t,24);S.st.r=Math.min(S.st.r,55);S.lost=0;tune([440,554,659]);rest();hud();await say('thirty','"I already crossed you off. In PEN. Do you know what this does to me?"','Unpack the bag',`Times black bagged: ${S.bags}`)}
+ return ok}
+async function out(why){if(why=='kicked'&&await beg())return true;
+ const id=run;S.tries++;tune([330,262,196]);
+ await say('you',why=='kicked'?'You carry your trash bag down the street. It rips at the corner. Five, five and five, all over the road.':why=='mad'?'The resentment boils over. You grab your bag and walk out mad at everybody.':'One minute turns into three days.','Keep going');
  await say('old','"The door swings both ways. This one is not locked. Come get on the couch."','Get back on the couch','This is not game over. You keep every saying.');
  const b=has('back')?10:0;S.day=0;S.slot=0;S.chair=0;S.step=0;S.lost=0;S.veto=0;S.book=1;S.st={s:18+b,h:24+b,b:10,t:32+b,r:35-b};save()}
-async function finish(){S.done++;S.day=30;save();rest();
+async function finish(){S.done++;S.day=30;record();save();rest();
  if(S.step<5){await say('thirty',`"Hold on. Clipboard says you did ${S.step} steps. You need FIVE to move up. SIT DOWN."`);while(S.step<5)await stepWork()}
  tune([523,659,784,1047]);gather(true);man.you.x=66;man.you.y=122;
  await say('house','"Thirty days." "I had you down for four. Tiny won the pool."');
  await say('thirty','"I have to take you off my clipboard. I used PEN." He is breathing into a paper bag.');
  await say('old','"Pack your five, five and five. You are moving to the 90-day dorm. You can get a job now. You also get the bathroom."');
- const st=S.st;show('old','There is a new man on the couch. He is texting. The 30-Day Man is turning around.',`You finished 30 days with Serenity ${st.s}, Honesty ${st.h}, Body ${st.b}, Trust ${st.t}. Trips back to the couch: ${S.tries}.`);
- const id=run;buttons([['Be the new man again',()=>{if(id!=run)return;const k={say:S.say,done:S.done};S={...FRESH(),...k};S.st.r=20;begin()},'go'],['The 90-day dorm: next chapter',()=>open_('soon')]]);
+ const st=S.st;show('old','There is a new man on the couch. He is texting. The 30-Day Man is turning around.',`Sober score: ${score()}. Trips back to the couch: ${S.tries}. Times black bagged: ${S.bags||0}.`);
+ const id=run;buttons([['Be the new man again',()=>{if(id!=run)return;const k={say:S.say,done:S.done,name:S.name};S={...FRESH(),...k};S.st.r=20;begin()},'go'],['See the clipboard',()=>open_('board')],['The 90-day dorm: next chapter',()=>open_('soon')]]);
  const a=document.createElement('a');a.className='btn';a.href=$('bGive').href;a.target='_blank';a.rel='noopener';a.textContent='Help keep a real bed open: donate';$('opts').prepend(a)}
 async function begin(){const id=++run;live=true;mode='house';rest();hud();save();
  while(id==run){
@@ -417,20 +473,21 @@ async function begin(){const id=++run;live=true;mode='house';rest();hud();save()
   if(S.day>30)return finish();
   if(S.slot==0){if(has('halt')){const k=['s','h','b','t'].sort((a,b)=>S.st[a]-S.st[b])[0];gain({[k]:5})}if(has('first'))gain({t:3})}
   hud();const n=S.slot;let r;
-  if(n==0)await meeting(0);else if(n==1)r=await chore();else if(n==2)await meeting(1);else if(n==3)r=await afternoon();else if(n==4)await meeting(2);else await night();
+  if(n==0)await meeting(0);else if(n==1)r=await chore();else if(n==2)await meeting(1);else if(n==3)r=await afternoon();else if(n==4)await meeting(2);else r=await night();
   if(id!=run)return;
   if(!r&&S.st.t<=0&&!S.veto){S.veto=1;S.st.t=22;hud();await say('house','"You are out. Pack it."');man.director.hide=0;await say('director','He looks up from his coffee. "Vetoed." He goes back to his coffee.','Unpack','The Director can veto anything. He will not do it twice.');man.director.hide=1;save()}
-  if(r=='left'||r=='book'||S.st.t<=0||S.st.r>=100){await out(r=='left'?'left':r=='book'?'kicked':S.st.t<=0?'kicked':'mad');if(id!=run)return;continue}
+  if(r=='left'||r=='book'||r=='bag'||S.st.t<=0||S.st.r>=100){const back=await out(r=='left'?'left':r=='book'||r=='bag'||S.st.t<=0?'kicked':'mad');if(id!=run)return;if(!back)continue}
   if(++S.slot>5){S.slot=0;S.day++}save()}}
-function home(){run++;live=false;mode='title';mini=null;goal=null;hud();const sv=load();let c=0;const J=['"We\'re full."','"We\'re full."','"Yeah... we\'re full."','"Sir, this is the fourth time. We\'re full."','"I recognize your breathing. We\'re full."'];
- const menu=()=>buttons([...(sv?.v==1&&sv.day?[[`Continue from day ${Math.min(sv.day,30)}`,()=>{S=sv;begin()},'go']]:[]),['Walk in and get on the couch',()=>{S=FRESH();begin()},sv?.day?'':'go'],['Call ahead first',()=>{beep(900,.2);show('phone',J[Math.min(c++,4)],'He will say this no matter what. Just show up.');menu()}]]);
+function home(){run++;roomy(0);live=false;mode='title';mini=null;goal=null;hud();const sv=load();let c=0;const J=['"We\'re full."','"We\'re full."','"Yeah... we\'re full."','"Sir, this is the fourth time. We\'re full."','"I recognize your breathing. We\'re full."'];
+ const menu=()=>buttons([...(sv?.v==1&&sv.day?[[`Continue from day ${Math.min(sv.day,30)}`,()=>{S=sv;begin()},'go']]:[]),['Walk in and get on the couch',()=>{S=FRESH();begin()},sv?.day?'':'go'],...(rows().length?[['See who sobered up the most',()=>open_('board')]]:[]),['Call ahead first',()=>{beep(900,.2);show('phone',J[Math.min(c++,4)],'He will say this no matter what. Just show up.');menu()}]]);
  show('old','Thirty days. One couch. One green chair. No phone. You will not last till lunch.','Unofficial prototype. Characters are made up, except Hub, who started the place.');menu()}
 
 /* ---------- menus ---------- */
 const PAGES={
- menu:()=>`<h2>Menu</h2><p>Tap the house to walk, or use arrow keys. Tap a man to hear him out. Your progress saves on this device.</p><p><button data-p="help">Need help now?</button></p><p><button data-p="rules">House rules</button></p><p><button data-p="mute">Sound: ${mute?'off':'on'}</button></p><p><button data-p="home">Back to title</button></p>`,
+ menu:()=>`<h2>Menu</h2><p>Tap the house to walk, or use arrow keys. Tap a man to hear him out. Your progress saves on this device.</p><p><button data-p="board">The clipboard: top scores</button></p><p><button data-p="help">Need help now?</button></p><p><button data-p="rules">House rules</button></p><p><button data-p="mute">Sound: ${mute?'off':'on'}</button></p><p><button data-p="home">Back to title</button></p>`,
  help:()=>`<h2>Need help now?</h2><p>If you or somebody you love is struggling, these are free and open day and night in the US:</p><ul><li><b>SAMHSA helpline:</b> <a href="tel:18006624357">1-800-662-4357</a></li><li><b>Crisis line:</b> call or text <a href="tel:988">988</a></li><li><b>Emergency:</b> <a href="tel:911">911</a></li></ul><p>Stopping alcohol suddenly can be dangerous. Shaking, confusion, seizures or seeing things means get medical help right away.</p>`,
- rules:()=>`<h2>House rules</h2><p>There are 21 of them.</p><ol><li>You stay on site for the first 30 days.</li><li>7 am, 1 pm and 7 pm. Every meeting.</li><li>The first chair is the green chair. The green chair reads.</li><li>Five shirts, five pants, five socks, five underwear.</li><li>On the phone, we are full.</li><li>When you hear "Sound off," get to the tables.</li><li>The House Manager has the final say.</li><li>30-day men carry the book everywhere, no matter what.</li><li>30-day men do not talk to each other.</li><li>Chores happen when the clipboard says so.</li><li>Get a sponsor. Finish Step Five or stay put.</li><li>Take one donut. One.</li></ol><p>Rules 13 to 21: nobody can remember them, but you will know when you break one.</p>`,
+ rules:()=>`<h2>House rules</h2><p>There are 21 of them.</p><ol><li>You stay on site for the first 30 days.</li><li>7 am, 1 pm and 7 pm. Every meeting.</li><li>The first chair is the green chair. The green chair reads.</li><li>Five shirts, five pants, five socks, five underwear.</li><li>On the phone, we are full.</li><li>When you hear "Sound off," get to the tables.</li><li>The House Manager has the final say. Cross him and you get black bagged.</li><li>30-day men carry the book everywhere, no matter what.</li><li>30-day men do not talk to each other.</li><li>Chores happen when the clipboard says so.</li><li>Get a sponsor. Finish Step Five or stay put.</li><li>Take one donut. One.</li></ol><p>Rules 13 to 21: nobody can remember them, but you will know when you break one.</p>`,
+ board:()=>{const a=rows();return `<h2>Who sobered up the most</h2>${a.length?`<table class="board"><tr><th></th><th>Name</th><th>Day</th><th>Score</th></tr>${a.slice(0,20).map((x,i)=>`<tr class="${S.name&&x.name.toLowerCase()==S.name.toLowerCase()?'me':''}"><td>${i+1}</td><td>${esc(x.name)}</td><td>${+x.day||0}</td><td>${+x.score||0}</td></tr>`).join('')}</table>`:'<p>Nobody yet. Finish a day and the 30-Day Man will write you down.</p>'}<p>100 points a day, plus your good stats, minus resentment and trips back to the couch. This board shows players on this phone.</p>`},
  soon:()=>`<h2>The 90-day dorm</h2><p>Thirty beds, a job, rent, Step Eight, and the bathroom is your problem now. You also read the book to a 30-day man for an hour a day, and you finally understand the clipboard. This chapter is not built yet.</p>`,
  say:()=>`<h2>Sayings</h2>${live&&has('let')&&S.letDay!=S.day?'<p><button data-p="let">Use Let Go: resentment −25</button></p>':''}<ul>${SAY.map(s=>`<li>${has(s.k)?`<b>${s.n}.</b> ${s.e}`:`Heard on day ${s.d}`}</li>`).join('')}</ul>`};
 function open_(p){$('dbody').innerHTML=PAGES[p]();if(!$('dlg').open)$('dlg').showModal()}
@@ -440,11 +497,11 @@ $('dclose').onclick=()=>$('dlg').close();$('bMenu').onclick=()=>open_('menu');$(
 /* ---------- input ---------- */
 cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect(),k=Math.min(b.width/W,b.height/H),x=(e.clientX-b.left-(b.width-W*k)/2)/k,y=(e.clientY-b.top-(b.height-H*k)/2)/k;
  if(x<0||y<0||x>W||y>H)return;if(mini)return mini.tap(x,y);if(mode!='house'||!goal)return;
- const m=Object.values(man).find(m=>m.k!='you'&&!m.hide&&m.say&&Math.abs(m.x-x)<9&&y<m.y+4&&y>m.y-26);
+ const m=Object.values(man).find(m=>m.k!='you'&&!m.hide&&m.say&&Math.abs(m.x-x)<12&&y<m.y+6&&y>m.y-28);
  if(m){$('hint').textContent=`${m.n}: ${pick(m.say)}`;beep(380);if(['tiny','prof','newman'].includes(m.k)){gain({t:-2});$('hint').textContent+=' 30-Day Man: "30-DAY MEN DO NOT TALK TO EACH OTHER!" Trust −2'}return}
  const near_=Math.hypot(goal.at[0]-x,goal.at[1]-y)<24;send(man.you,...(near_?goal.at:[x,y]),near_?()=>{}:null)});
 cv.addEventListener('pointermove',e=>{if(!mini?.move||!(e.buttons||e.pointerType=='touch'))return;const b=cv.getBoundingClientRect(),k=Math.min(b.width/W,b.height/H),x=(e.clientX-b.left-(b.width-W*k)/2)/k,y=(e.clientY-b.top-(b.height-H*k)/2)/k;if(e.timeStamp-(cv.t||0)>60){cv.t=e.timeStamp;mini.move(x,y)}});
-addEventListener('keydown',e=>{if($('dlg').open)return;if(e.key.startsWith('Arrow'))e.preventDefault();keys[e.key]=1;if(e.key==' '&&mini&&document.activeElement?.tagName!='BUTTON'){e.preventDefault();if(!e.repeat)mini.tap()}if(/^[1-3]$/.test(e.key))$('opts').children[e.key-1]?.click()});
+addEventListener('keydown',e=>{if($('dlg').open||e.target.tagName=='INPUT')return;if(e.key.startsWith('Arrow'))e.preventDefault();keys[e.key]=1;if(e.key==' '&&mini&&document.activeElement?.tagName!='BUTTON'){e.preventDefault();if(!e.repeat)mini.tap()}if(/^[1-3]$/.test(e.key))$('opts').children[e.key-1]?.click()});
 addEventListener('keyup',e=>delete keys[e.key]);addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
 
 house();document.fonts?.load('8px "Pixelify Sans"').then(house).catch(()=>{});
