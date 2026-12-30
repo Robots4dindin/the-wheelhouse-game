@@ -197,7 +197,7 @@ const TEMPT=[
 
 /* ---------- state ---------- */
 const FRESH=()=>({v:1,day:0,slot:0,st:{s:15,h:20,b:10,t:32,r:35,c:40},say:[],tries:0,chair:0,letDay:0,done:0,step:0,spon:0,lost:0,veto:0,book:1});
-let S=FRESH(),run=0,live=false,mute=false;
+let S=FRESH(),run=0,live=false,mute=(()=>{try{return localStorage.getItem('wheelhouse-mute')=='1'}catch{return false}})();
 const KEY='wheelhouse-save-2';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
 // Skip ahead: for trying things out. Hidden on the public site. A skipped game never saves or scores.
@@ -284,6 +284,39 @@ const tones=(d,vol,parts,build)=>{if(mute)return()=>{};try{ac??=new AudioContext
 const ring=(d=1.1)=>tones(d,.11,[[1480,'triangle',.5],[1865,'triangle',.45],[2960,'sine',.2],[4700,'sine',.1]],(g,out,t,d)=>{const h=ac.createGain();h.gain.setValueAtTime(0,t);for(let x=0;x<d;x+=.05){h.gain.setValueAtTime(1,t+x);h.gain.exponentialRampToValueAtTime(.18,t+x+.045)}h.gain.exponentialRampToValueAtTime(.0001,t+d+.35);g.connect(h).connect(out)});
 const far=()=>tones(1,.07,[[440,'sine',.5],[480,'sine',.5]],(g,out)=>g.connect(out));
 const pickup=()=>{beep(150,.05);setTimeout(()=>beep(95,.09),60)};
+// sound effects, all made from scratch: hiss(noise) and hum(notes). No sound files to download.
+let nb;const hiss=(t,d,v,f,f2=f,q=1,type='bandpass',out=ac.destination)=>{if(!nb||nb.sampleRate!=ac.sampleRate){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}
+ const n=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();n.buffer=nb;n.loop=true;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f,t);b.frequency.linearRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.03,d/3));g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(b).connect(g).connect(out);n.start(t,Math.random()*.8);n.stop(t+d+.02)};
+const hum=(t,d,v,f,f2=f,type='triangle',out=ac.destination)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.015,d/3));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)};
+const FX={
+ snore:(t,m=1)=>{hiss(t,.62,.42*m,260,620*m+80,3);hum(t,.6,.13*m,78,112,'sawtooth');hiss(t+.7,.4,.09*m,1500*m,700*m,2)},
+ clap:t=>{for(let i=0;i<34;i++)hiss(t+Math.random()*1.3,.05,.05+Math.random()*.05,900+Math.random()*1400,undefined,1.2)},
+ knock:t=>[0,.17,.34].forEach(x=>{hum(t+x,.09,.22,260,120,'triangle');hiss(t+x,.03,.12,900)}),
+ creak:t=>{for(let i=0;i<13;i++)hum(t+i*.05+Math.random()*.012,.045,.045,260+i*26,290+i*26,'sawtooth');hum(t+.8,.14,.2,170,80,'triangle')},
+ bag:t=>{for(let i=0;i<11;i++)hiss(t+i*.055+Math.random()*.03,.07,.1,2600+Math.random()*3000,undefined,.8);hum(t+.72,.22,.2,170,70,'triangle')},
+ whistle:t=>{for(let i=0;i<13;i++)hum(t+i*.034,.034,.075,2250+(i%2)*170,undefined,'sine');hiss(t,.45,.02,2400)},
+ bell:t=>[0,.16,.32,.48].forEach((x,i)=>{hum(t+x,.5,.07,1190+(i%2)*60,undefined,'triangle');hum(t+x,.3,.035,2980,undefined,'sine')}),
+ rattle:t=>{for(let i=0;i<26;i++)hiss(t+i*.042,.026,.03+.09*Math.sin(i/26*Math.PI),6200,undefined,2)},
+ womp:t=>[[311,0],[294,.27],[277,.54]].forEach(([f,x])=>hum(t+x,.24,.075,f,f*.97,'sawtooth'))||hum(t+.81,.85,.085,262,205,'sawtooth'),
+ laugh:t=>[0,.13,.26,.39,.53].forEach((x,i)=>{hum(t+x,.1,.09,330-i*24,230-i*18,'square');hiss(t+x,.05,.04,1300)}),
+ cry:t=>{hum(t,.5,.08,620,390);hum(t+.55,.18,.05,430,560);hum(t+.78,.65,.08,600,300)},
+ paper:t=>{hiss(t,.09,.08,2300,5200,.7);hiss(t+.07,.07,.06,4200,2200,.7)},
+ pour:t=>{hiss(t,.24,.05,700,1200,1.5);hum(t,.13,.022,280+Math.random()*200,520,'sine')},
+ brush:t=>hiss(t,.09,.09,1900,3300,.9),
+ step:t=>hiss(t,.035,.09,600,350,1),
+ cash:t=>{hiss(t,.05,.08,3200);hum(t+.07,.4,.07,1568);hum(t+.07,.5,.05,2093)},
+ gulp:t=>{hum(t,.11,.16,210,120,'sine');hum(t+.2,.11,.16,240,120,'sine')},
+ ghost:t=>{hum(t,.9,.06,340,560,'sine');hum(t+.75,1,.06,560,280,'sine')},
+ zzz:t=>FX.snore(t,.6)};
+const sfx=(k,...a)=>{if(mute)return;try{ac??=new AudioContext;if(ac.state!='running')return;FX[k](ac.currentTime+.01,...a)}catch{}};
+// what you hear when these words come up
+const CUES=[[/BLACK BAG|trash bag/,'bag'],[/RATTLE ?SNAKE/i,'rattle'],[/snor(ed|ing|es|e)\b|chainsaw/i,'snore'],[/see-through|ghost/i,'ghost'],[/TEN MINUTES|SOUND OFF|WRAP IT UP|CRATE CHECK|CRATES!|Crate inspection/,'whistle'],[/CHOW IS|KITCHEN!|Kitchen duty!|^Lunch/,'bell'],[/clap(s|ped)|ROARS|salutes/,'clap'],[/knock|at the front door/i,'knock'],[/laugh/i,'laugh'],[/\bcry(ing)?\b|weep|one tear|wept/i,'cry'],[/You are out|RICE\. AND|Sit down, shut up|NINE SOCKS|OVERFLOW/i,'womp'],[/Get paid|counts it/,'cash'],[/the door/i,'creak'],[/drinks your coffee|water/i,'gulp'],[/clipboard|reads? |page/i,'paper']];
+// every man mumbles in his own voice: [pitch, seconds between sounds, wave]
+const VOX={thirty:[330,.055,'square'],house:[98,.1,'sawtooth'],old:[150,.13,'sawtooth'],tiny:[118,.11,'square'],prof:[270,.075,'triangle'],kitchen:[165,.085,'square'],sweet:[290,.08,'triangle'],phone:[205,.075,'square'],laundry:[180,.08,'triangle'],three:[225,.075,'square'],ray:[84,.12,'sawtooth'],barb:[390,.07,'triangle'],carl:[250,.12,'triangle'],newman:[310,.1,'triangle'],director:[140,.11,'triangle'],show:[240,.06,'sawtooth'],randy:[190,.07,'square'],hub:[420,.15,'sine'],disease:[110,.09,'sawtooth']};
+let vg,lastT='';const talk=(k,t)=>{if(t==lastT)return;lastT=t;if(mute)return;try{if(!ac||ac.state!='running')return;const now=ac.currentTime;if(vg){vg.gain.setValueAtTime(0,now);vg=null}
+ const c=CUES.find(x=>x[0].test(t));if(c&&!mini)sfx(c[1]);const v=VOX[k],q=t.match(/"([^"]+)"|\*whispers\* ?"?([^"]+)/);if(!v||!q)return;
+ const o=vg=ac.createGain();o.gain.value=/\*whispers/.test(t)?.55:1;o.connect(ac.destination);const w=(q[1]||q[2]).split(/\s+/).slice(0,11);let at=now+(c&&!mini?.45:.03);
+ w.forEach(x=>{const loud=x.length>1&&x==x.toUpperCase()&&/[A-Z]/.test(x),n=Math.min(3,Math.ceil(x.length/3));for(let i=0;i<n;i++){const f=v[0]*(loud?1.3:1)*(.88+Math.random()*.3);hum(at,v[1]*.85,(loud?.075:.045)*(v[0]<130?1.5:1),f,f*(/[?]/.test(x)?1.3:.92),v[2],o);at+=v[1]}at+=v[1]*(/[.!?,]/.test(x)?1.6:.35)})}catch{}};
 // phones only let a page make noise after a tap, and go quiet again when you switch apps
 addEventListener('pointerdown',()=>{try{ac??=new AudioContext;if(ac.state!='running')ac.resume()}catch{}},true);
 const tune=a=>a.forEach((f,i)=>setTimeout(()=>beep(f,.16),i*110));
@@ -379,7 +412,8 @@ function title(t){
 /* ---------- loop ---------- */
 let foam=0,mode='title',mini=null,goal=null,last=0,T=0;
 const keys={};
-function stepMan(m,dt){if(!m.way.length)return;m.f+=dt;let mv=(m.k=='you'?92:64)*dt;while(mv>0&&m.way.length){const [x,y]=m.way[0],dx=x-m.x,dy=y-m.y,d=Math.hypot(dx,dy);if(d<=mv){m.x=x;m.y=y;m.way.shift();mv-=d}else{m.x+=dx/d*mv;m.y+=dy/d*mv;mv=0}}
+let foot=0;
+function stepMan(m,dt){if(!m.way.length)return;m.f+=dt;if(m.k=='you'&&(foot-=dt)<0){foot=.24;sfx('step')}let mv=(m.k=='you'?92:64)*dt;while(mv>0&&m.way.length){const [x,y]=m.way[0],dx=x-m.x,dy=y-m.y,d=Math.hypot(dx,dy);if(d<=mv){m.x=x;m.y=y;m.way.shift();mv-=d}else{m.x+=dx/d*mv;m.y+=dy/d*mv;mv=0}}
  if(!m.way.length){const f=m.then;m.then=null;f?.()}}
 function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;
  g.setTransform(SC,0,0,SC,0,0);g.imageSmoothingEnabled=false;
@@ -402,7 +436,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;
  requestAnimationFrame(frame)}
 
 /* ---------- panel ---------- */
-function show(k,text,hint=''){$('who').textContent=(CAST[k]||{n:k}).n;$('txt').textContent=text;$('hint').textContent=hint;face(k)}
+function show(k,text,hint=''){$('who').textContent=(CAST[k]||{n:k}).n;$('txt').textContent=text;$('hint').textContent=hint;face(k);talk(k,text)}
 function buttons(list,cls=''){const o=$('opts');o.className=cls;o.replaceChildren(...list.map(([l,f,c,sub])=>{const b=document.createElement('button');b.textContent=l;if(c)b.className=c;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.onclick=f;return b}))}
 const ask=(k,text,opts,hint)=>new Promise(res=>{const id=run;show(k,text,hint);buttons(opts.map((o,i)=>[o[0],()=>{if(id!=run)return;beep(520);$('opts').replaceChildren();const e=o[1];if(e&&(e.t<=-5||e.h<=-4))S.mean=(S.mean||0)+1;res(i)},opts.length==1?'go':'',o[1]&&has('tape')?fx(o[1]):'']),opts.length>3?'two':'')});
 const say=(k,t,b='Next',h)=>ask(k,t,[[b]],h);
@@ -438,11 +472,11 @@ const reading=n=>play(end=>{let p=0,i=0,miss=0,best=0,z=40+rnd(120),zv=0,msg='',
   R('#1a7539',66,44,108,128);R('#2fae57',72,50,96,82);R('#2fae57',58,132,124,28);R('#1a7539',66,172,12,24);R('#1a7539',162,172,12,24);
   g.save();g.translate(120,150);g.scale(3.2,3.2);guy({...man.you,x:0,y:6,way:[],sit:1});g.restore();R('#23406b',92,124,56,30);R('#f6f0d8',95,121,24,29);R('#f6f0d8',121,121,24,29);for(let k=0;k<6;k++){R('#9a9580',98,126+k*4,18,1);R('#9a9580',124,126+k*4,18,1)}
   R('#1b2426',18,212,204,22);R('#43c267',z,214,zw,18);R('#fff',18+(Math.sin(p)+1)*100,208,4,30);text(msg,120,258,14)}}});
-const coffee=()=>play(end=>{let cup=0,fill=0,pour=false,sc=0,msg='Fill to the line',wait=0,line=.6+Math.random()*.25,sp=.5+Math.random()*.2;
+const coffee=()=>play(end=>{let snd=0,cup=0,fill=0,pour=false,sc=0,msg='Fill to the line',wait=0,line=.6+Math.random()*.25,sp=.5+Math.random()*.2;
  const tap=()=>{if(wait)return;if(!pour){pour=true;buttons([['Stop pouring',tap,'go']]);return}stop()};
  const stop=()=>{pour=false;fill+=.03+Math.random()*.03;const d=Math.abs(fill-line),v=d<.04?1:d<.1?.6:0;sc+=v;msg=v==1?'Perfect cup':v?'Drinkable':fill>=1?'OVERFLOW!':fill>line?'Too much!':'That is a puddle';beep(v?600+v*200:160);wait=.9;buttons([])};
  const first=()=>{show('phone','"Forty cups, black as my past. Do not spill it."','Tap to pour, tap again at the line. The pot drips, so stop early.');buttons([['Pour',tap,'go']])};first();
- return{tap,tick(dt){if(pour){fill+=dt*sp*slow();if(fill>1.05)stop()}if(wait){wait-=dt;if(wait<=0){wait=0;fill=0;line=.42+Math.random()*.46;sp=.6+Math.random()*(.35+hard()*.4);if(++cup>2)end(sc/3);else{msg='Fill to the line';first()}}}},draw(){plain('#335e62');text(`Cup ${Math.min(cup+1,3)} of 3`,120,28,20);R('#23292c',64,42,112,48);R('#454e52',64,42,112,10);R('#ee6b4d',160,60,6,6);R('#11171a',112,90,16,10);if(pour)R('#5a3018',117,100,6,132);R('#6d4730',0,236,W,36);R('#f7f4e8',74,126,92,112);R('#f7f4e8',166,150,22,8);R('#f7f4e8',180,150,8,48);R('#f7f4e8',166,192,22,8);R('#d7cfb8',80,132,80,100);const h=Math.min(1,fill)*100;R('#5a3018',80,232-h,80,h);if(h>4)R('#8b5530',80,232-h,80,3);R('#2fae57',74,232-line*100-2,92,4);text(msg,120,262,14)}}});
+ return{tap,tick(dt){if(pour){fill+=dt*sp*slow();if((snd-=dt)<0){snd=.15;sfx('pour')}if(fill>1.05)stop()}if(wait){wait-=dt;if(wait<=0){wait=0;fill=0;line=.42+Math.random()*.46;sp=.6+Math.random()*(.35+hard()*.4);if(++cup>2)end(sc/3);else{msg='Fill to the line';first()}}}},draw(){plain('#335e62');text(`Cup ${Math.min(cup+1,3)} of 3`,120,28,20);R('#23292c',64,42,112,48);R('#454e52',64,42,112,10);R('#ee6b4d',160,60,6,6);R('#11171a',112,90,16,10);if(pour)R('#5a3018',117,100,6,132);R('#6d4730',0,236,W,36);R('#f7f4e8',74,126,92,112);R('#f7f4e8',166,150,22,8);R('#f7f4e8',180,150,8,48);R('#f7f4e8',166,192,22,8);R('#d7cfb8',80,132,80,100);const h=Math.min(1,fill)*100;R('#5a3018',80,232-h,80,h);if(h>4)R('#8b5530',80,232-h,80,3);R('#2fae57',74,232-line*100-2,92,4);text(msg,120,262,14)}}});
 // the label rides on the falling box, in big letters, so nobody has to look away to read it
 const wrap=(t,w)=>{const o=[''];for(const k of t.split(' ')){const n=(o.at(-1)+' '+k).trim();if(o.at(-1)&&g.measureText(n).width>w)o.push(k);else o[o.length-1]=n}return o};
 const sorting=(src=FOOD,names=['Fridge','Pantry','Sweets'],who='kitchen',head='Donations are in',help='"Read the box. Put it where it GOES. Before it lands."')=>play(end=>{const it=shuffle(src).slice(0,9);let i=0,t=-1.2,hit=0,msg='Read the box!',good=1,mt=2,lit=-1;
@@ -515,7 +549,7 @@ const sleepGame=loud=>play(end=>{let t=0,sl=.08,air=1,on=0,gasp=0,msg='',mt=0,n=
  const btn=()=>buttons([[on?'Take the pillow off. Breathe.':'Pull the pillow over your head',tap,on?'':'go']]),tap=()=>{if(gasp>0)return;on=on?0:1;beep(on?200:320,.05);btn();inf()};
  inf();btn();
  return{tap,tick(dt){t+=dt;mt-=dt;if(gasp>0&&(gasp-=dt)<=0)inf();const q=dt*slow();
-   if(n){n.t+=q;if(!n.on&&n.t>n.w){if(n.fake){msg='...false alarm.';mt=.9;n=null;nx=.5}else n.on=1}else if(n.on){hz-=dt;if(hz<0){hz=n.k?.16:.42;beep(n.k?150+rnd(120):62+rnd(14),n.k?.07:.34,n.k?'square':'sawtooth')}if(n.t>n.w+n.d){n=null;nx=Math.max(1.2,2-hard()*.35-t*.02)/Math.max(.8,loud)}}}
+   if(n){n.t+=q;if(!n.on&&n.t>n.w){if(n.fake){msg='...false alarm.';mt=.9;n=null;nx=.5}else n.on=1}else if(n.on){hz-=dt;if(hz<0){hz=n.k?.16:1.15;n.k?beep((150+rnd(120))*(on?.6:1),.07,'square'):sfx('snore',on?.4:1)}if(n.t>n.w+n.d){n=null;nx=Math.max(1.2,2-hard()*.35-t*.02)/Math.max(.8,loud)}}}
    else if((nx-=q)<0){const k=Math.random()<.6?0:1+rnd(2);n={k,t:0,w:1-hard()*.15,d:(1.2+Math.random()*1.1)*(.7+loud*.3),on:0,fake:!k&&Math.random()<.2,s:k?pick(TALK):''};hz=0}
    if(on){air-=dt/5;sl+=air>.4?dt*.085:0;if(air<=0){air=.45;on=0;gasp=.8;sl-=.2;msg='*GASP*';mt=1;beep(700,.3);btn();inf()}}
    else{air=Math.min(1,air+dt/1.1);sl+=n?.on?-dt*.22*loud:dt*.135}
@@ -580,7 +614,7 @@ const couchGame=shell=>play(end=>{let t=0,phone=false,look=0,next=2.2,caught=0,s
    if(phone){R('#111',94,140,52,92);R('#bfe9ff',98,148,44,74);for(let k=0;k<4;k++)R(k%2?'#43c267':'#fff',102+k%2*10,153+k*17,26,12);R('#d9a066',84,196,14,30);R('#d9a066',142,196,14,30)}
    const b=buf.getContext('2d');b.drawImage(cv,0,0);for(let i=0;i<H;i+=4)g.drawImage(buf,0,i*SC,W*SC,4*SC,Math.sin((calm?0:t*2)+i/16)*4,i,W,4);g.globalAlpha=.3;g.drawImage(buf,6,2,W,H);g.globalAlpha=1;}}});
 const scrub=(who,line,head='Chore time')=>play(end=>{let t=0,sp=[...Array(14)].map(()=>[24+rnd(190),60+rnd(170),2+rnd(2)]),mx=120,my=150,mud=0,note='';const D=15;
- const hit=i=>{if(i<0||!sp[i])return;sp[i][2]--;beep(260+rnd(120),.03);if(sp[i][2]<=0)sp.splice(i,1);show(who,line,`Spots left: ${sp.length}. ${note}`);if(!sp.length&&mud>1)end(1)};
+ const hit=i=>{if(i<0||!sp[i])return;sp[i][2]--;sfx('brush');if(sp[i][2]<=0)sp.splice(i,1);show(who,line,`Spots left: ${sp.length}. ${note}`);if(!sp.length&&mud>1)end(1)};
  const at=(x,y)=>{mx=x;my=y;hit(sp.findIndex(([a,b])=>Math.hypot(a-x,b-y)<17))};
  show(who,line,'Tap or rub the dirty spots before time runs out.');buttons([['Scrub',()=>{const s_=sp[0];if(s_){mx=s_[0];my=s_[1];hit(0)}},'go']]);
  return{tap(x,y){x==null?hit(0):at(x,y)},move:at,tick(dt){t+=dt*slow();if(mud<2&&t>4+mud*4.5){mud++;for(let i=0;i<3+Math.round(hard()*2);i++)sp.push([30+i*38,90+rnd(130),2]);note=mud==1?'Tiny walked through. In boots.':'Tiny forgot something. He walked back.';show(who,line,note);beep(140,.2)}if(t>D)end(Math.max(0,1-sp.length/12))},draw(){for(let y=0;y<H;y+=24)for(let x=0;x<W;x+=24)R((x+y)/24%2?'#8fbcc0':'#dfe8e2',x,y,24,24);text(head,120,28,20,'#1b2426');R('#1b2426',20,36,200,8);R('#43c267',20,36,200*Math.max(0,1-t/D),8);sp.forEach(([x,y,n])=>{g.globalAlpha=n/3;R('#6b4a2e',x-11,y-6,22,12);R('#6b4a2e',x-6,y-10,13,20);R('#4f3520',x-4,y-3,7,6);g.globalAlpha=1});R('#a86c3e',mx+3,my-70,5,62);R('#f6f0d8',mx-10,my-10,28,14);for(let k=0;k<5;k++)R('#d2c9a8',mx-10+k*6,my+2,3,5)}}});
@@ -599,11 +633,11 @@ const nodOff=(D=15,lines=DRONE)=>play(end=>{D=Math.max(16,D+3);let lid=.1,t=0,li
  const call=()=>{const n=2+rnd(3+Math.round(hard()));want=Math.max(4,pg+(Math.random()<.35?-n:n));pt=P;msg=pick(['New page!','Skip ahead!','No, the OTHER page!','He skipped a chapter!']);mt=1.2;beep(880,.08);inf()};
  const inf=()=>show(who,`"Everybody turn to page ${want}." ${lines[li%lines.length]}`,`You are on page ${pg}. They are on page ${want}. In trouble: ${bad} of 4.`);
  const strike=m=>{bad++;msg=m;mt=1.6;beep(120,.3);if(bad>3){end(0);return 1}};
- const eyes=()=>{if(nap>0)return;lid=Math.max(0,lid-.5);beep(300,.04)},turn=d=>{if(nap>0)return;pg+=d;flip=.18*d;beep(pg==want?760:420,.05);if(pg==want&&pt>0){pt=0;done++;msg='Right page!';mt=1}inf()};
+ const eyes=()=>{if(nap>0)return;lid=Math.max(0,lid-.5);beep(300,.04)},turn=d=>{if(nap>0)return;pg+=d;flip=.18*d;sfx('paper');beep(pg==want?760:420,.05);if(pg==want&&pt>0){pt=0;done++;msg='Right page!';mt=1}inf()};
  call();buttons([['◀ Page',()=>turn(-1)],['Open my eyes',eyes,'go'],['Page ▶',()=>turn(1)]],'three');
  return{dir:(x,y)=>x?turn(x):eyes(),tap(x){if(x==null)return eyes();x<80?turn(-1):x>160?turn(1):eyes()},
   tick(dt){t+=dt;mt-=dt;const q=dt*slow();flip*=Math.max(0,1-dt*9);if(nap>0){nap-=dt;if(nap<=0){lid=.15;inf()}return}
-   lid+=q*(.13+t*.002+hard()*.05+(S.day<4?.015:0));if(lid>=1){nap=1;if(strike(pick(['"WAKE UP!"','You snored. Out loud.','You drooled on page '+pg+'.'])))return;pg+=pick([-2,-1,1,2])}
+   lid+=q*(.13+t*.002+hard()*.05+(S.day<4?.015:0));if(lid>=1){nap=1;sfx('zzz');if(strike(pick(['"WAKE UP!"','You snored. Out loud.','You drooled on page '+pg+'.'])))return;pg+=pick([-2,-1,1,2])}
    if(pt>0){pt-=q;if(pt<=0){if(strike(pick(['"What page are YOU on?"','You read the wrong part. Out loud.','That was the INDEX.'])))return;pg=want;inf()}}
    else if((pt-=q)<-1.6&&t<D-5){li++;call()}
    if(t>D&&pt<=0)end(1-bad*.25)},
@@ -983,8 +1017,8 @@ const PAGES={
  board:()=>{const a=rows().map(x=>({...x,me:S.name&&x.name.toLowerCase()==S.name.toLowerCase()}));return `<h2>Who sobered up the most</h2>${TEST?(a.length?table(a):'<p>Nobody yet. Finish a day and the 30-Day Man will write you down.</p>'):'<div id="net"><p>He is looking for his clipboard...</p></div>'}<p>100 points a day, plus your good stats, minus resentment and trips back to the couch. One star means they made it to sober living. Two stars means they waited on God's timing.${TEST?' This is the test version, so it only shows players on this phone.':''}</p>`},
  jobs:()=>`<h2>House jobs</h2><p>Around day 5 you can ask for a job. Doing the matching chores well helps. Get black bagged and you lose it.</p><p>Kitchen Manager is not a 30-day job. You get that hat after you have gone through the whole house.</p><ul>${Object.entries(JOBS).map(([k,j])=>`<li class="${S.job==k?'me':''}"><b>${j.n}${S.job==k?' (you)':''}.</b> ${j.perk} ${{phone:'Earn it with coffee and phones.',sweet:'Earn it by putting up donations.',laundry:'Earn it with laundry and a perfect crate.',thirty:'They pick the meanest, baddest man in the house. Sometimes it is a punishment.'}[k]}</li>`).join('')}</ul>${S.cash?`<p>Laundry money: $${S.cash}</p>`:''}`,
  say:()=>`<h2>Sayings</h2>${live&&has('let')&&S.letDay!=S.day?'<p><button data-p="let">Use Let Go: resentment −25</button></p>':''}<ul>${SAY.map(s=>`<li>${has(s.k)?`<b>${s.n}.</b> ${s.e}`:`Heard on day ${s.d}`}</li>`).join('')}</ul>`};
-function open_(p){$('dbody').innerHTML=PAGES[p]();if(p=='board')shared();if(!$('dlg').open)$('dlg').showModal()}
-$('dbody').onclick=e=>{const p=e.target.dataset?.p;if(!p)return;if(p=='mute'){mute=!mute;open_('menu')}else if(p=='home'){$('dlg').close();home()}else if(p=='again'){const t=S.test;$('dlg').close();S=FRESH();if(t)S.test=1;begin()}else if(p[0]=='@'){S.av=avNo(p.slice(1));dress(S.av);save();$('dlg').close()}else if(p[0]=='#'){$('dlg').close();S={...FRESH(),name:'Tester',av:load()?.av,st:{s:60,h:60,b:60,t:60,r:20,c:50},...JUMP[p.slice(1)][1](),test:1};begin()}else if(p=='let'){S.letDay=S.day;gain({r:-25});save();open_('say')}else open_(p)};
+function open_(p){if(p=='board')sfx('paper');$('dbody').innerHTML=PAGES[p]();if(p=='board')shared();if(!$('dlg').open)$('dlg').showModal()}
+$('dbody').onclick=e=>{const p=e.target.dataset?.p;if(!p)return;if(p=='mute'){mute=!mute;if(mute&&vg)vg.gain.value=0;try{localStorage.setItem('wheelhouse-mute',mute?'1':'0')}catch{}open_('menu')}else if(p=='home'){$('dlg').close();home()}else if(p=='again'){const t=S.test;$('dlg').close();S=FRESH();if(t)S.test=1;begin()}else if(p[0]=='@'){S.av=avNo(p.slice(1));dress(S.av);save();$('dlg').close()}else if(p[0]=='#'){$('dlg').close();S={...FRESH(),name:'Tester',av:load()?.av,st:{s:60,h:60,b:60,t:60,r:20,c:50},...JUMP[p.slice(1)][1](),test:1};begin()}else if(p=='let'){S.letDay=S.day;gain({r:-25});save();open_('say')}else open_(p)};
 $('dclose').onclick=()=>$('dlg').close();$('bMenu').onclick=()=>open_('menu');$('bSay').onclick=()=>open_('say');
 
 /* ---------- input ---------- */
