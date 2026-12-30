@@ -462,16 +462,16 @@ async function crateCheck(){await say('house',pick(['"CRATE CHECK!" Nobody move.
  await say('house',ok?pick(['"Perfect." He tips the whole crate over with one finger. "Now do it again. For FUN."','He measures a shirt with his clipboard. He nods. He is disappointed.','"I have nothing to say." He stands there for four minutes, not saying it.']):pick(['"This sock is LOOKING at me." He tips the crate over. "Again."','"Did you fold this, or did you LOSE to it?"','"I have seen neater piles in the parking lot." He dumps it on your bunk.']),'Fold it all again',`Crate: ${Math.round(v*100)}%`)}
 // try to sleep. The pillow blocks the noise, but you cannot breathe under it. loud: .5 (earplugs) to 1.3 (everybody is up)
 const TALK=['...so I told the JUDGE...','...and THEN she says...','...no, the OTHER truck...','...you awake? Hey. You awake?','...best burrito of my LIFE...','...I could have gone PRO...'];
-const sleepGame=loud=>play(end=>{let t=0,sl=.08,air=1,on=0,gasp=0,msg='',mt=0,n=null,nx=1.6,hz=0;const D=21,who=['tiny','prof','sweet'];
- const inf=()=>show('you',gasp>0?'You cannot breathe! Get your head out!':on?'It is quiet under here. It is also hot. It smells like Tuesday.':'It is lights out. It is not QUIET. But it is lights out.','Pillow on for the noise. Pillow off to breathe. Tiny breathes in before he snores.');
+const sleepGame=loud=>play(end=>{let t=0,sl=.08,air=1,on=0,gasp=0,msg='',mt=0,n=null,nx=1.6,hz=0;const D=25,who=['tiny','prof','sweet'];
+ const inf=()=>show('you',gasp>0?'You cannot breathe! Get your head out!':on?'It is quiet under here. It is also hot. It smells like Tuesday.':'It is lights out. It is not QUIET. But it is lights out.','Noise? Pillow ON. Quiet? Pillow OFF, so you can breathe. Fill the green Sleep bar.');
  const btn=()=>buttons([[on?'Take the pillow off. Breathe.':'Pull the pillow over your head',tap,on?'':'go']]),tap=()=>{if(gasp>0)return;on=on?0:1;beep(on?200:320,.05);btn();inf()};
  inf();btn();
  return{tap,tick(dt){t+=dt;mt-=dt;if(gasp>0&&(gasp-=dt)<=0)inf();const q=dt*slow();
-   if(n){n.t+=q;if(!n.on&&n.t>n.w){if(n.fake){msg='...false alarm.';mt=.9;n=null;nx=.5}else n.on=1}else if(n.on){hz-=dt;if(hz<0){hz=n.k?.16:.42;beep(n.k?150+rnd(120):62+rnd(14),n.k?.07:.34,n.k?'square':'sawtooth')}if(n.t>n.w+n.d){n=null;nx=Math.max(.5,1.5-hard()*.5-t*.02)/loud}}}
-   else if((nx-=q)<0){const k=Math.random()<.6?0:1+rnd(2);n={k,t:0,w:.75-hard()*.15,d:(1.2+Math.random()*1.1)*(.7+loud*.3),on:0,fake:!k&&Math.random()<.2,s:k?pick(TALK):''};hz=0}
-   if(on){air-=dt/3.1;sl+=dt*.05;if(air<=0){air=.25;on=0;gasp=.9;sl-=.16;msg='*GASP*';mt=1;beep(700,.3);btn();inf()}}
-   else{air=Math.min(1,air+dt/1.7);sl+=n?.on?-dt*.3*loud:dt*.105}
-   sl=clamp(sl,0,1);if(sl>=1)return end(1);if(t>D)end(sl*.55)},
+   if(n){n.t+=q;if(!n.on&&n.t>n.w){if(n.fake){msg='...false alarm.';mt=.9;n=null;nx=.5}else n.on=1}else if(n.on){hz-=dt;if(hz<0){hz=n.k?.16:.42;beep(n.k?150+rnd(120):62+rnd(14),n.k?.07:.34,n.k?'square':'sawtooth')}if(n.t>n.w+n.d){n=null;nx=Math.max(1.2,2-hard()*.35-t*.02)/Math.max(.8,loud)}}}
+   else if((nx-=q)<0){const k=Math.random()<.6?0:1+rnd(2);n={k,t:0,w:1-hard()*.15,d:(1.2+Math.random()*1.1)*(.7+loud*.3),on:0,fake:!k&&Math.random()<.2,s:k?pick(TALK):''};hz=0}
+   if(on){air-=dt/5;sl+=air>.4?dt*.085:0;if(air<=0){air=.45;on=0;gasp=.8;sl-=.2;msg='*GASP*';mt=1;beep(700,.3);btn();inf()}}
+   else{air=Math.min(1,air+dt/1.1);sl+=n?.on?-dt*.22*loud:dt*.135}
+   sl=clamp(sl,0,1);if(sl>=1)return end(1);if(t>D)end(sl*.78)},
   draw(){R('#0c1426',0,0,W,H);R('#1b2c4d',88,14,64,40);g.fillStyle='#e9e6c8';g.beginPath();g.arc(134,26,8,0,7);g.fill();g.fillStyle='#1b2c4d';g.beginPath();g.arc(130,24,7,0,7);g.fill();R('#0c1426',118,14,4,40);R('#0c1426',88,32,64,4);const m=10.5+t/D*7,h=(m|0)%12||12;text(`${h}:${String((m%1*60|0)).padStart(2,'0')} ${m<12?'pm':'am'}`,120,72,15,'#7be495');
    who.forEach((k,i)=>{const x=44+i*76,y=132,a=n&&n.k==i,big=a&&n.on;R('#3b2a22',x-32,y,64,8);R('#3b2a22',x-32,y,4,30);R('#3b2a22',x+28,y,4,30);const j=big&&!calm?Math.sin(T*40)*1.5:0,sw=a&&!n.on?4*Math.min(1,n.t/n.w):big?2:0;g.save();g.beginPath();g.rect(x-32,y-50,64,50);g.clip();g.translate(x+j,y+11);g.scale(1.7,1.7);guy({...CAST[k],k,x:0,y:0,way:[],f:0});g.restore();R(['#8a4a42','#4a6a8a','#7a6a4a'][i],x-30,y-12-sw,60,13+sw);if(a&&!n.on)text(k=='tiny'?'hhhhh...':'psst...',x,y-52,13,'#ffcf4a')});
    if(n?.on){const j=calm?0:Math.sin(T*30)*2;if(!n.k){const z=18+Math.min(1,(n.t-n.w))*12;text('SNNNORE',120+j,102,z,'#ff8f73')}else text(n.s,120+j,96,13,'#ff8f73')}
@@ -506,9 +506,9 @@ async function tryToSleep(){const i=await ask('you',pick(['Lights out. Tiny is s
   await say('thirty',pick(['He writes your name down in the GOOD column. The whole dorm watches him do it. That is worse.','"Finally! Somebody who follows the RULES!" He shakes your hand. In front of everybody. Oh no.','You were right. It IS lights out. Being right has never made you less popular.']),'Try to sleep',fx(e))}
  else if(i==1){gain({r:5});await say('you',pick(['You lie there and write a speech in your head. It is a GREAT speech. Nobody will ever hear it.','You sigh. Loudly. That will show them. Nobody notices the sigh.','You say, "It is fine." It is not fine. You say it to the ceiling.']),'Try to sleep')}
  else{const n=await plugGame(),e=PLUGS[n.up?3:n.got];loud=e[1];if(n.up)gain({c:-6,t:-2});await say(n.up?'house':'you',pick(e[0]),'Try to sleep',n.up?'You woke up the whole dorm.':`Earplugs found: ${n.got} of 2`)}
- loud*=S.st.c<30?1.2:S.st.c>=70?.85:1;
- const v=await sleepGame(loud),ok=v>.6,e=ok?{b:8,s:4,r:-4}:{b:-5,r:4};gain(e);
- await say(ok?'you':'tiny',ok?pick(['You did it. You slept. You wake up with a pillow mark across your whole face. It says "Property of the Wheelhouse."','You slept! You dreamed about snoring. It was Tiny, in the dream too.']):pick(['"Man, I slept GREAT," says Tiny. "How about you?"','"You look terrible," says Tiny. "You should try sleeping."','"Did you hear somebody snoring last night?" says Tiny.']),'Next',`${ok?'You got some sleep.':'You got no sleep.'} ${fx(e)}`)}
+ loud*=(S.st.c<30?1.2:S.st.c>=70?.85:1)*Math.max(.55,1-.18*(S.tired||0)); // every lost night makes the next one easier
+ const v=await sleepGame(loud),ok=v>.6;S.tired=ok?0:(S.tired||0)+1;const e=ok?{b:8,s:4,r:-4}:{b:-5,r:4};gain(e);
+ await say(ok?'you':'tiny',ok?pick(['You did it. You slept. You wake up with a pillow mark across your whole face. It says "Property of the Wheelhouse."','You slept! You dreamed about snoring. It was Tiny, in the dream too.']):pick(['"Man, I slept GREAT," says Tiny. "How about you?"','"You look terrible," says Tiny. "You should try sleeping."','"Did you hear somebody snoring last night?" says Tiny.']),'Next',`${ok?'You got some sleep.':'You got no sleep. You are so tired that tomorrow night will be easier.'} ${fx(e)}`)}
 const wood=hours=>play(end=>{let lid=.1,t=0,nod=0,msg='';const D=15;
  const tap=()=>{lid=Math.max(0,lid-.2);beep(300,.03)};
  show('house','"First page. Table of contents. Word for word."','Keep tapping to hold your eyes open.');buttons([['Stay awake',tap,'go']]);
