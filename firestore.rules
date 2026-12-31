@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function season(s) { return s.matches('test|live[1-9]'); }
+    function season(s) { return s.matches('test|live[1-9][0-9]{0,2}'); }
     function good(d) {
       return d.keys().hasOnly(['name', 'av', 'win', 'day', 'score'])
         && d.keys().hasAll(['name', 'av', 'win', 'day', 'score'])
@@ -13,7 +13,30 @@ service cloud.firestore {
         && d.score is int && d.score >= 0
         && d.score <= d.day * 100 + 400 + d.win * 1000;
     }
+    // A boss proves who he is by writing his secret in the same save. Nobody can read it back.
+    // To shut a boss off, delete his line here.
+    function boss() {
+      return getAfter(/databases/$(database)/documents/house/boss).data.t == request.time;
+    }
+    match /house/boss {
+      allow create, update: if request.resource.data.keys().hasOnly(['k', 't'])
+        && request.resource.data.k is string
+        && request.resource.data.t == request.time
+        && hashing.sha256(request.resource.data.k).toHexString().lower() in [
+          'af0d046d0e0b4f267b76515a24dd8337b8ea2d32e9a282214cd4f48dfa51634b',
+          'c9832c206ce265251e2708807241749e375a3b4fb6347fada0a8cf3ca36ee335'
+        ];
+    }
+    match /house/settings {
+      allow get: if true;
+      allow create, update: if boss()
+        && request.resource.data.keys().hasOnly(['live', 'sign'])
+        && request.resource.data.live.matches('live[1-9][0-9]{0,2}')
+        && request.resource.data.sign is string
+        && request.resource.data.sign.size() <= 90;
+    }
     match /board/{s}/players/{id} {
+      allow delete: if season(s) && boss();
       allow get: if season(s);
       allow list: if season(s) && request.query.limit <= 50;
       allow create: if season(s) && id.matches('[a-z0-9]{20}')
